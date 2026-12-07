@@ -149,7 +149,7 @@ function tune(id, user){
   /* Newest additions first (newest at the top), then this feeling's own sets, then visitors; the rest shuffle. */
   const here = SETS.filter(s => (s.p === id || s.also.includes(id)) && playable(s)), old = here.filter(s => !s.added && !(s.top && s.top.includes(id)));
   const pin = s => !!(s.top && s.top.includes(id));
-  queue = here.filter(pin).concat(here.filter(s => !pin(s) && s.added).sort(byAdded), shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id))); qi = 0;
+  queue = here.filter(pin).sort(byAdded).concat(here.filter(s => !pin(s) && s.added).sort(byAdded), shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id))); qi = 0;
   render();
 }
 function render(){
