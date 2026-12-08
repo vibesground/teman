@@ -110,7 +110,8 @@ const startSec = u => { const m = (u || "").match(/[?&#]t=([\dhms:]+)/); if (!m)
   return (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (se && !/[hm]$/.test(v) ? +se[1] : 0); };
 const ytStart = startSec;
 const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; };
-/* The set the front page opens on (when the link has no #feeling). Pin it with "top" in map.html so it plays first. */
+/* The front page (no #feeling in the link) rotates through artists added in the last NEWDAYS days, newest first:
+   each visit opens on the next one. OPEN_WITH is the fallback when nobody is new. */
 const OPEN_WITH = {url: "https://soundcloud.com/dextercolt/noods-radio-darker-than-wax-6", feeling: "focused"};
 const NEWDAYS = 30;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
@@ -139,7 +140,7 @@ function stopPlayer(){
   if (player && player.destroy) { try { player.destroy(); } catch {} }
   player = null;
 }
-function tune(id, user){
+function tune(id, user, lead){
   const m = BY[id]; if (!m) return;
   stopPlayer(); cur = m;
   history.replaceState(null, "", "#" + id);
@@ -149,7 +150,9 @@ function tune(id, user){
   /* Newest additions first (newest at the top), then this feeling's own sets, then visitors; the rest shuffle. */
   const here = SETS.filter(s => (s.p === id || s.also.includes(id)) && playable(s)), old = here.filter(s => !s.added && !(s.top && s.top.includes(id)));
   const pin = s => !!(s.top && s.top.includes(id));
-  queue = here.filter(pin).sort(byAdded).concat(here.filter(s => !pin(s) && s.added).sort(byAdded), shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id))); qi = 0;
+  queue = here.filter(pin).sort(byAdded).concat(here.filter(s => !pin(s) && s.added).sort(byAdded), shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id)));
+  if (lead && queue.includes(lead)) queue = [lead].concat(queue.filter(s => s !== lead));
+  qi = 0;
   render();
 }
 function render(){
@@ -233,8 +236,15 @@ document.addEventListener("keydown", e => {
   const h = decodeURIComponent(location.hash.slice(1));
   if (["feelings","suggest","spotlight","why"].includes(h)) { location.replace("/map.html#" + h); return; }
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
-  const newest = SETS.filter(s => s.added && playable(s) && BY[s.p]).sort(byAdded)[0];
-  tune(BY[h] ? h : opener ? OPEN_WITH.feeling : newest ? newest.p : shuffle(M)[0].id, "init");
+  /* One set per new artist (their pinned set if they have one, else their newest), newest artists first. */
+  const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
+  const rota = fresh.filter((s, i) => fresh.findIndex(x => x.n === s.n) === i);
+  let lead = null;
+  if (!BY[h] && rota.length) {
+    let n = 0; try { n = +localStorage.getItem("teman.rotation") || 0; localStorage.setItem("teman.rotation", n + 1); } catch { n = Math.floor(Math.random() * rota.length); }
+    lead = rota[n % rota.length];
+  }
+  tune(BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
   const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2);
 })();
 </script>
