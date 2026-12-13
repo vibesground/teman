@@ -241,11 +241,14 @@ document.addEventListener("keydown", e => {
   const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
   const rota = fresh.filter((s, i) => fresh.findIndex(x => x.n === s.n) === i);
   let lead = null;
-  if (!BY[h] && rota.length) {
+  const want = new URLSearchParams(location.search).get("play"); // e.g. from a collage scrap on the map
+  const wanted = want && SETS.find(s => s.url === want && playable(s) && BY[s.p]);
+  if (wanted) lead = wanted;
+  else if (!BY[h] && rota.length) {
     let n = 0; try { n = +localStorage.getItem("teman.rotation") || 0; localStorage.setItem("teman.rotation", n + 1); } catch { n = Math.floor(Math.random() * rota.length); }
     lead = rota[n % rota.length];
   }
-  tune(BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
+  tune(wanted ? (BY[h] && (wanted.p === h || wanted.also.includes(h)) ? h : wanted.p) : BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
   const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2);
 })();
 </script>
