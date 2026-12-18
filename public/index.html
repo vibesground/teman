@@ -114,6 +114,8 @@ const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embe
 /* The front page (no #feeling in the link) rotates through artists added in the last NEWDAYS days, newest first:
    each visit opens on the next one. OPEN_WITH is the fallback when nobody is new. */
 const OPEN_WITH = {url: "https://soundcloud.com/dextercolt/noods-radio-darker-than-wax-6", feeling: "focused"};
+/* FEATURED: the set the front page always opens on (no #feeling in the link). Set to null to go back to the new-artist rotation. */
+const FEATURED = "https://www.youtube.com/watch?v=sr26ra3qNAg"; /* Alex Maha, Lagoon Laundry */
 const NEWDAYS = 30;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "");
@@ -241,7 +243,9 @@ document.addEventListener("keydown", e => {
   const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
   const rota = fresh.filter((s, i) => fresh.findIndex(x => x.n === s.n) === i);
   let lead = null;
-  if (!BY[h] && rota.length) {
+  const featured = FEATURED && SETS.find(s => s.url === FEATURED && playable(s) && BY[s.p]);
+  if (!BY[h] && featured) lead = featured;
+  else if (!BY[h] && rota.length) {
     let n = 0; try { n = +localStorage.getItem("teman.rotation") || 0; localStorage.setItem("teman.rotation", n + 1); } catch { n = Math.floor(Math.random() * rota.length); }
     lead = rota[n % rota.length];
   }
