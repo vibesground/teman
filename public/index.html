@@ -84,6 +84,28 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .foot .badge{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;transform:rotate(3deg)}
 @media (prefers-reduced-motion:reduce){.ticker div,.spark,nav a:hover,.pill:hover{animation:none}}
+/* who is behind the set */
+.meet{display:grid;gap:8px;max-width:60ch;margin-top:4px}
+.lab2{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.meetlinks{display:flex;gap:8px;flex-wrap:wrap}
+.pill.follow{background:var(--lime)}
+.hop{font-family:var(--mono);font-size:12px;color:var(--ink);margin:0;justify-self:start;background:#fff;border:2px dashed var(--ink);border-radius:999px;padding:3px 12px}
+/* the people (spotlight) */
+.people{display:grid;gap:14px}
+.people h2{margin:0;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--ink)}
+.people .intro{margin:0;color:var(--ink);max-width:60ch}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.pc{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.pc b{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;color:var(--ink);letter-spacing:-.02em}
+.pc .city{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:1px 9px;justify-self:start}
+.pc p{margin:0;font-size:15px;color:var(--ink)}
+.pc .pill{justify-self:start}
+/* quiet: the heavier feelings get a plainer room */
+.quiet .ticker,.quiet .sticker,.quiet .spark{display:none}
+.quiet .who::after{display:none}
+.quiet .kicker,.quiet .mark,.quiet nav a,.quiet .cult,.quiet .f[aria-pressed="true"],.quiet .foot .badge{transform:none}
+.quiet .cult{box-shadow:none}
+.quiet nav a:hover,.quiet .pill:hover{animation:none}
 </style>
 </head>
 <body>
@@ -92,13 +114,18 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
     <a class="mark" href="/">Teman</a>
     <nav aria-label="More"><a href="/map.html#spotlight">spotlight</a><i>·</i><a href="/map.html#feelings">the map</a><i>·</i><a href="/map.html#why">why</a></nav>
   </header>
-  <div class="ticker" aria-hidden="true"><div><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just vibes</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just vibes</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span></div></div>
+  <div class="ticker" aria-hidden="true"><div><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span></div></div>
   <main class="stage" id="stage" aria-live="polite"><p class="empty">tuning…</p></main>
   <section class="dial" aria-label="Tune by feeling">
-    <div class="dialhead"><span>what are we feeling rn?</span><span id="dialhint">← → to tune ✦</span></div>
+    <div class="dialhead"><span id="dialq">what are we feeling rn?</span><span id="dialhint">← → to tune ✦</span></div>
     <div class="scroller" id="scroller"><div class="row" id="row"></div></div>
   </section>
-  <div class="foot"><p class="mono">no plays, no charts, no follower counts. just vibes ✦ sets shuffle every time.</p><span class="badge">teman = friend, in malay</span></div>
+  <section class="people" id="people" aria-label="Artist spotlight" hidden>
+    <h2>artist spotlight ✦</h2>
+    <p class="intro">Artists I've met in person and heard play live.</p>
+    <div class="pgrid" id="pgrid"></div>
+  </section>
+  <div class="foot"><p class="mono" id="footline">no plays, no charts, no follower counts. just vibes ✦ sets shuffle every time.</p><span class="badge">teman = friend, in malay</span></div>
 </div>
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -119,14 +146,45 @@ const NEWDAYS = 30;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "");
 const playable = s => s.plat === "YouTube" ? !!ytId(s.url) : /soundcloud\.com\/[^/]+\/[^/?#]+/.test(s.url) && !/\/sets\//.test(s.url);
-let M = [], GROUPS = [], SETS = [], BY = {}, cur = null, queue = [], qi = 0, player = null, isPlaying = false, tick = 0, apiSC = null, apiYT = null;
+let M = [], GROUPS = [], SETS = [], PEOPLE = [], BY = {}, hop = null, cur = null, queue = [], qi = 0, player = null, isPlaying = false, tick = 0, apiSC = null, apiYT = null;
 const stage = document.getElementById("stage"), row = document.getElementById("row"), scroller = document.getElementById("scroller");
 
 /* One source of truth: the data lives in index.html (the crawl edits it there). */
 async function loadData(){
   const t = await (await fetch("/map.html", {cache: "no-cache"})).text();
   const grab = name => { const m = t.match(new RegExp("^const " + name + " = (\\[.*\\]);\\s*$", "m")); if (!m) throw new Error(name); return JSON.parse(m[1]); };
-  GROUPS = grab("GROUPS"); M = grab("M"); SETS = grab("SETS"); BY = Object.fromEntries(M.map(m => [m.id, m]));
+  GROUPS = grab("GROUPS"); M = grab("M"); SETS = grab("SETS"); PEOPLE = grab("PEOPLE"); BY = Object.fromEntries(M.map(m => [m.id, m]));
+}
+/* Heavier feelings get a quieter page: no ticker, stickers or sparkles, plainer words. */
+const QUIET = new Set(["lonely", "tahan", "burning"]);
+const isQuiet = id => !!BY[id] && (BY[id].g === "si" || QUIET.has(id));
+const personOf = s => PEOPLE.find(p => (p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url)));
+const nrm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, "");
+/* Where to follow the person: their own SoundCloud when the upload is theirs, a link in the data, or the page the set was posted on. */
+function meetLinks(s){
+  if (s.follow) return `<a class="pill follow" href="${esc(s.follow)}" target="_blank" rel="noopener">follow ${esc(s.n)} ↗</a>`;
+  const m = s.url.match(/soundcloud\.com\/([^/?#]+)\//); if (!m) return "";
+  const up = m[1], name = nrm(s.n.replace(/\(.*?\)/g, "")), u = nrm(up);
+  const own = name.length >= 4 && u.length >= 4 && (u.includes(name) || name.includes(u));
+  if (own) return `<a class="pill follow" href="https://soundcloud.com/${esc(up)}" target="_blank" rel="noopener">follow ${esc(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b)\s+/i)[0])} on SoundCloud ↗</a>`;
+  const series = (s.where.match(/\(([^)]+)\)\s*$/) || [])[1] || up;
+  return `<a class="pill" href="https://soundcloud.com/${esc(up)}" target="_blank" rel="noopener">more from ${esc(series)} ↗</a>`;
+}
+function buildPeople(){
+  const cards = PEOPLE.map(p => {
+    const mine = SETS.filter(s => ((p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url))) && playable(s) && BY[s.p]);
+    if (!mine.length) return "";
+    const lead = mine.find(s => s.top) || mine.slice().sort(byAdded)[0];
+    return `<article class="pc"><b>${esc(p.n)}</b>${p.aka ? `<span class="mono">aka ${esc(p.aka)}</span>` : ""}<span class="city">${esc(lead.city)}</span><p>${esc(p.note)}</p><button class="pill" type="button" data-url="${esc(lead.url)}">tune in →</button></article>`;
+  }).join("");
+  if (!cards) return;
+  document.getElementById("pgrid").innerHTML = cards;
+  document.getElementById("people").hidden = false;
+  document.getElementById("pgrid").addEventListener("click", e => {
+    const b = e.target.closest("button[data-url]"); if (!b) return;
+    const s = SETS.find(x => x.url === b.dataset.url); if (!s) return;
+    tune(s.p, true, s, null, true); window.scrollTo({top: 0, behavior: "smooth"});
+  });
 }
 function buildDial(){
   let html = "", last = "";
@@ -142,9 +200,12 @@ function stopPlayer(){
   if (player && player.destroy) { try { player.destroy(); } catch {} }
   player = null;
 }
-function tune(id, user, lead){
+function tune(id, user, lead, hopFrom, autoplay){
   const m = BY[id]; if (!m) return;
-  stopPlayer(); cur = m;
+  stopPlayer(); cur = m; hop = hopFrom || null;
+  const q = isQuiet(id); document.getElementById("root").classList.toggle("quiet", q);
+  document.getElementById("dialq").textContent = q ? "take your time" : "what are we feeling rn?";
+  document.getElementById("footline").textContent = q ? "no plays, no charts, no follower counts. take your time." : "no plays, no charts, no follower counts. just vibes ✦ sets shuffle every time.";
   history.replaceState(null, "", "#" + id);
   document.documentElement.style.setProperty("--a", m.col);
   document.documentElement.style.setProperty("--beat", (60 / m.bpm) + "s");
@@ -156,6 +217,27 @@ function tune(id, user, lead){
   if (lead && queue.includes(lead)) queue = [lead].concat(queue.filter(s => s !== lead));
   qi = 0;
   render();
+  if (autoplay) start();
+}
+function meetBlock(s){
+  const P = personOf(s), links = meetLinks(s);
+  const words = x => String(x).toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean);
+  const overlaps = (a, b) => { const w = words(a), t = " " + words(b).join(" ") + " "; for (let i = 0; i + 6 <= w.length; i++) if (t.includes(" " + w.slice(i, i + 6).join(" ") + " ")) return true; return false; };
+  const note = P && !(s.cult && overlaps(P.note, s.cult)) ? `<p class="cult"><b>Elaine on ${esc(P.n)}:</b> ${esc(P.note)}</p>` : "";
+  if (!note && !links) return "";
+  return `<div class="meet"><span class="lab2">the person behind this set</span>${note}<div class="meetlinks">${links}</div></div>`;
+}
+function further(){
+  const s = queue[qi], m = cur; if (!s || !m) return;
+  const wasOn = isPlaying || !!player;
+  const near = new Set(M.filter(x => x.g === m.g && x.id !== m.id).map(x => x.id).concat(s.also || []));
+  near.delete(m.id);
+  const ok = x => playable(x) && BY[x.p] && x.p !== m.id && !x.also.includes(m.id) && x.url !== s.url;
+  let pool = SETS.filter(x => ok(x) && (near.has(x.p) || x.also.some(a => near.has(a))));
+  if (!pool.length) pool = SETS.filter(ok);
+  const away = pool.filter(x => x.ctry !== s.ctry);
+  const pick = shuffle(away.length ? away : pool)[0]; if (!pick) return;
+  tune(pick.p, true, pick, {from: m.n, ctry: pick.ctry}, wasOn);
 }
 function render(){
   const m = cur, s = queue[qi];
@@ -165,15 +247,18 @@ function render(){
   <div class="disc" aria-hidden="true"><div class="vinyl"></div><div class="hole"></div><div class="label">${esc(m.n)}</div><span class="sticker s1">${isNew(s) ? "just added ✦" : "now spinning"}</span><span class="sticker s2">${esc(s.city)}</span><span class="spark a">✦</span><span class="spark b">✦</span></div>
   <div class="np">
     <div class="kicker">${esc(m.n)} · ${esc(m.l)}</div>
+    ${hop ? `<p class="hop">a little further · from ${esc(hop.from)} · ${esc(hop.ctry)}</p>` : ""}
     <h1 class="who">${esc(s.n)}</h1>
     <p class="where">${esc(s.where)}</p>
     <p class="sound">${esc(s.sound)}</p>
     ${s.cult ? `<p class="cult">${esc(s.cult)}</p>` : ""}
+    ${meetBlock(s)}
     <div class="tags"><span>${esc(s.city)}</span>${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
     <div class="ctl">
       <button class="play" id="play" type="button" aria-label="Play">▶</button>
       <div class="bar" aria-hidden="true"><i id="prog"></i></div>
       <button class="pill" id="skip" type="button">next set, same feeling →</button>
+      <button class="pill" id="further" type="button">somewhere a little further →</button>
       <a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener">open on ${esc(s.plat)} ↗</a>
     </div>
     <div class="slot" id="slot"></div>
@@ -181,6 +266,7 @@ function render(){
   </div>`;
   document.getElementById("play").addEventListener("click", togglePlay);
   document.getElementById("skip").addEventListener("click", () => next(false));
+  document.getElementById("further").addEventListener("click", further);
 }
 function setPlaying(v){
   isPlaying = v; document.getElementById("root").classList.toggle("playing", v);
@@ -189,7 +275,7 @@ function setPlaying(v){
 function setProg(x){ const p = document.getElementById("prog"); if (p) p.style.width = Math.max(0, Math.min(100, x * 100)) + "%"; }
 function next(auto){
   const wasOn = auto || isPlaying || !!player; stopPlayer();
-  qi = (qi + 1) % queue.length; render();
+  qi = (qi + 1) % queue.length; hop = null; render();
   if (wasOn) start();
 }
 function togglePlay(){
@@ -234,7 +320,7 @@ document.addEventListener("keydown", e => {
 });
 (async () => {
   try { await loadData(); } catch { stage.innerHTML = `<p class="empty">The map didn't load. <a href="/map.html">Open the map instead</a></p>`; return; }
-  buildDial();
+  buildDial(); buildPeople();
   const h = decodeURIComponent(location.hash.slice(1));
   if (["feelings","suggest","spotlight","why"].includes(h)) { location.replace("/map.html#" + h); return; }
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
