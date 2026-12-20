@@ -314,7 +314,8 @@ const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "");
 /* Newest additions always come first (newest at the top); everything else keeps its shuffle. */
 const pinned = (s, id) => !!(id && s.top && s.top.includes(id));
 /* "top": ["feeling-id"] pins a set to the very front of that feeling. */
-const freshFirst = (arr, id) => arr.filter(s => pinned(s, id)).sort(byAdded).concat(arr.filter(s => !pinned(s, id) && s.added).sort(byAdded), shuffle(arr.filter(s => !pinned(s, id) && !s.added)));
+/* Just-added sets lead, then pinned, then older additions, then the rest shuffled. */
+const freshFirst = (arr, id) => { const r = arr.filter(s => !isNew(s)); return arr.filter(isNew).sort(byAdded).concat(r.filter(s => pinned(s, id)).sort(byAdded), r.filter(s => !pinned(s, id) && s.added).sort(byAdded), shuffle(r.filter(s => !pinned(s, id) && !s.added))); };
 const BMIN = 50, BMAX = 180;
 const pos = b => Math.max(0, Math.min(100, (b - BMIN) / (BMAX - BMIN) * 100));
 
@@ -686,7 +687,7 @@ function bloom(m, el){
   if (bloomId === m.id) { location.hash = m.id; return; }
   bloomId = m.id; clearTimeout(bloomTimer); scrollTo({top: 0});
   const host = document.getElementById("sc"), box = document.getElementById("bloom");
-  const carriers = (() => { const all = SETS.filter(x => x.p === m.id || x.also.includes(m.id)), old = all.filter(x => !x.added); return all.filter(x => pinned(x, m.id)).sort(byAdded).concat(all.filter(x => !pinned(x, m.id) && x.added).sort(byAdded), shuffle(old.filter(x => x.p === m.id)), shuffle(old.filter(x => x.p !== m.id))); })().slice(0, 3);
+  const carriers = (() => { const all = SETS.filter(x => x.p === m.id || x.also.includes(m.id)), r = all.filter(x => !isNew(x)), old = r.filter(x => !x.added); return all.filter(isNew).sort(byAdded).concat(r.filter(x => pinned(x, m.id)).sort(byAdded), r.filter(x => !pinned(x, m.id) && x.added).sort(byAdded), shuffle(old.filter(x => x.p === m.id)), shuffle(old.filter(x => x.p !== m.id))); })().slice(0, 3);
   app.querySelectorAll(".cloud .w").forEach(w => w.classList.toggle("picked", w === el));
   host.classList.add("blooming");
   box.hidden = false; box.style.setProperty("--c", m.col);
@@ -741,7 +742,7 @@ function card(s, m){
       <p class="cult">${esc(s.cult)}</p><p class="where">${esc(s.where)}</p></details>
     <div class="acts">
       ${EMBED && previewable(s) ? `<button class="pvbtn" type="button" data-pv="${SETS.indexOf(s)}"><span aria-hidden="true">▶</span> 30s preview</button>` : ""}
-      <a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">${verb} <span aria-hidden="true">↗</span></a>
+      <a class="go" href="${esc(s.url)}" target="_blank" rel="noopener" data-k="listen" data-n="${esc(s.n)}" data-f="${esc(s.p)}">${verb} <span aria-hidden="true">↗</span></a>
     </div>
     <div class="pvslot"></div>
   </article>`;
@@ -788,7 +789,7 @@ function openPreview(btn, s){
   btn.innerHTML = '<span aria-hidden="true">■</span> stop preview'; btn.setAttribute("aria-pressed", "true");
   pvOpen = {btn, slot};
   const done = () => { if (pvOpen && pvOpen.slot === slot) { stopPreview();
-    slot.innerHTML = `<p class="pvnote">That was 30 seconds. <a href="${esc(s.url)}" target="_blank" rel="noopener">The whole set is on ${esc(s.plat)} ↗</a></p>`; } };
+    slot.innerHTML = `<p class="pvnote">That was 30 seconds. <a href="${esc(s.url)}" target="_blank" rel="noopener" data-k="listen" data-n="${esc(s.n)}" data-f="${esc(s.p)}">The whole set is on ${esc(s.plat)} ↗</a></p>`; } };
   if (s.plat === "YouTube") {
     const id = ytId(s.url);
     slot.innerHTML = `<div class="pv"><iframe class="yt" title="30-second preview of ${esc(s.n)}" src="https://www.youtube-nocookie.com/embed/${id}?start=${st}&end=${st + 30}&autoplay=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="pvbar"><i></i></div><p class="pvnote">loading…</p></div>`;
@@ -993,7 +994,7 @@ function spotlight(){
       <p class="spotnote">${esc(a.note)}</p>
       <ul class="spotsets">${sets.map(s => { const m = BY[s.p];
         return `<li><span class="spotwhere">${esc(s.where)}</span>
-          <span class="spotlinks">${m ? `<a class="spotmood" href="#${m.id}" style="--c:${m.col}">${esc(m.n)}</a>` : ""}<a href="${esc(s.url)}" target="_blank" rel="noopener">listen on ${esc(s.plat)} ↗</a></span></li>`; }).join("")}</ul>
+          <span class="spotlinks">${m ? `<a class="spotmood" href="#${m.id}" style="--c:${m.col}">${esc(m.n)}</a>` : ""}<a href="${esc(s.url)}" target="_blank" rel="noopener" data-k="listen" data-n="${esc(s.n)}" data-f="${esc(s.p)}">listen on ${esc(s.plat)} ↗</a></span></li>`; }).join("")}</ul>
     </article>`;
   };
   app.innerHTML = `<section class="view prose spotview">
@@ -1014,6 +1015,11 @@ function route(){
   if (BY[h]) mood(BY[h]); else if (h === "spotlight") spotlight(); else if (h === "why") why(); else home();
   scrollTo({top: 0, behavior: "auto"});
 }
+/* Click-outs: count when someone leaves for the selector (no personal data, just which set and which kind of link). */
+document.addEventListener("click", e => {
+  const o = e.target.closest('a[target="_blank"][href^="http"]');
+  if (o && o.host !== location.host) { try { navigator.sendBeacon("/api/out", new Blob([JSON.stringify({u: o.href, k: o.dataset.k || "listen", n: o.dataset.n || "", f: o.dataset.f || ""})], {type: "application/json"})); } catch {} }
+});
 document.addEventListener("click", e => { const a = e.target.closest("a[data-mood]"); if (a) preMood = a.dataset.mood; else if (e.target.closest('a[href="#suggest"]')) preMood = ""; });
 addEventListener("hashchange", route);
 route();
