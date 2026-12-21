@@ -167,7 +167,7 @@ function buildPeople(){
     const mine = SETS.filter(s => ((p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url))) && playable(s) && BY[s.p]);
     if (!mine.length) return "";
     const lead = mine.find(s => s.top) || mine.slice().sort(byAdded)[0];
-    return `<article class="pc"><b>${esc(p.n)}</b>${p.aka ? `<span class="mono">aka ${esc(p.aka)}</span>` : ""}<span class="city">${esc(lead.city)}</span>${p.why ? `<p class="why"><span class="mono">why they're here</span> ${esc(p.why)}</p>` : ""}<p>${esc(p.note)}</p><button class="pill" type="button" data-url="${esc(lead.url)}">tune in →</button></article>`;
+    return `<article class="pc"><b>${esc(p.n)}</b>${p.aka ? `<span class="mono">aka ${esc(p.aka)}</span>` : ""}<span class="city">${esc(lead.city)}</span>${p.why ? `<p class="why"><span class="mono">why they're here</span> ${esc(p.why)}</p>` : ""}<button class="pill" type="button" data-url="${esc(lead.url)}">tune in →</button></article>`;
   }).join("");
   if (!cards) return;
   document.getElementById("pgrid").innerHTML = cards;

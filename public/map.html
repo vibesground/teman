@@ -993,7 +993,6 @@ function spotlight(){
     return `<article class="spot" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
       <div class="spothead"><h2>${esc(a.n)}</h2>${a.aka ? `<span class="spotaka">aka ${esc(a.aka)}</span>` : ""}${city ? `<span class="spotcity">${esc(city)}</span>` : ""}</div>
       <p class="spotwhy"><b>why they're in the spotlight</b>${esc(a.why)}</p>
-      <p class="spotnote">${esc(a.note)}</p>
       <ul class="spotsets">${sets.map(s => { const m = BY[s.p];
         return `<li><span class="spotwhere">${esc(s.where)}</span>
           <span class="spotlinks">${m ? `<a class="spotmood" href="#${m.id}" style="--c:${m.col}">${esc(m.n)}</a>` : ""}<a href="${esc(s.url)}" target="_blank" rel="noopener" data-k="listen" data-n="${esc(s.n)}" data-f="${esc(s.p)}">listen on ${esc(s.plat)} ↗</a></span></li>`; }).join("")}</ul>
