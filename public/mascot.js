@@ -1,7 +1,8 @@
 /* Teman mascots: a little cat and a little dog take turns dancing as the cursor.
    Mouse and trackpad only. Touch screens keep their normal behaviour. */
 (function () {
-  if (!window.matchMedia || !matchMedia("(pointer: fine)").matches) return;
+  if (!window.matchMedia) return;
+  var touch = !matchMedia("(pointer: fine)").matches; /* phones and tablets: a buddy in the corner that hops to wherever you tap */
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var INK = "#17151C", PINK = "#FF6FB5", CREAM = "#FFF8EC";
@@ -77,7 +78,8 @@
   /* cat and dog take turns */
   setInterval(function () { which = 1 - which; paint(true); }, 9000);
 
-  var tx = -100, ty = -100, x = tx, y = ty, seen = false, raf = 0;
+  var home = function () { return { x: innerWidth - 40, y: innerHeight - 40 }; };
+  var tx = -100, ty = -100, x = tx, y = ty, seen = false, raf = 0, back = 0;
   function loop() {
     x += (tx - x) * (calm ? 1 : 0.35); y += (ty - y) * (calm ? 1 : 0.35);
     el.style.transform = "translate3d(" + (x - 28).toFixed(1) + "px," + (y - 24).toFixed(1) + "px,0)";
@@ -89,6 +91,16 @@
     var hot = e.target && e.target.closest && e.target.closest("a,button,[role=button],input,select,summary,label");
     el.classList.toggle("hot", !!hot);
     if (!raf) raf = requestAnimationFrame(loop);
+  }
+  if (touch) {
+    var h = home(); tx = x = h.x; ty = y = h.y; seen = true; el.classList.add("show"); loop();
+    addEventListener("pointerdown", function (e) {
+      tx = e.clientX; ty = e.clientY; el.classList.add("hot"); if (!raf) raf = requestAnimationFrame(loop);
+      clearTimeout(back);
+      back = setTimeout(function () { var g = home(); tx = g.x; ty = g.y; el.classList.remove("hot"); if (!raf) raf = requestAnimationFrame(loop); }, 1400);
+    }, { passive: true });
+    addEventListener("resize", function () { var g = home(); if (!back) { tx = g.x; ty = g.y; if (!raf) raf = requestAnimationFrame(loop); } });
+    return;
   }
   addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" || e.pointerType === "pen") move(e); }, { passive: true });
   document.addEventListener("mouseleave", function () { el.classList.remove("show"); });

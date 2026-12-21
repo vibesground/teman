@@ -114,18 +114,13 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 <div class="wrap" id="root">
   <header>
     <a class="mark" href="/map.html#feelings">Teman</a>
-    <nav aria-label="More"><a href="/#radio">radio</a><i>·</i><a href="/map.html#feelings">feelings</a><i>·</i><a href="/map.html#why">why</a></nav>
+    <nav aria-label="More"><a href="/#radio">radio</a><i>·</i><a href="/map.html#feelings">feelings</a><i>·</i><a href="/map.html#spotlight">spotlight</a><i>·</i><a href="/map.html#why">why</a></nav>
   </header>
   <div class="ticker" aria-hidden="true"><div><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span></div></div>
   <main class="stage" id="stage" aria-live="polite"><p class="empty">tuning…</p></main>
   <section class="dial" aria-label="Tune by feeling">
     <div class="dialhead"><span id="dialq">what are we feeling rn?</span><span id="dialhint">← → to tune ✦</span></div>
     <div class="scroller" id="scroller"><div class="row" id="row"></div></div>
-  </section>
-  <section class="people" id="people" aria-label="Artist spotlight" hidden>
-    <h2>artist spotlight ✦</h2>
-    <p class="intro">Artists I've met in person and heard play live.</p>
-    <div class="pgrid" id="pgrid"></div>
   </section>
   <div class="foot"><p class="mono" id="footline">no plays, no charts, no follower counts. just vibes ✦ sets shuffle every time.</p><span class="badge">teman = friend, in malay</span></div>
 </div>
@@ -162,22 +157,6 @@ const QUIET = new Set(["lonely", "tahan", "burning"]);
 const isQuiet = id => !!BY[id] && (BY[id].g === "si" || QUIET.has(id));
 const personOf = s => PEOPLE.find(p => (p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url)));
 const nrm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, "");
-function buildPeople(){
-  const cards = PEOPLE.map(p => {
-    const mine = SETS.filter(s => ((p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url))) && playable(s) && BY[s.p]);
-    if (!mine.length) return "";
-    const lead = mine.find(s => s.top) || mine.slice().sort(byAdded)[0];
-    return `<article class="pc"><b>${esc(p.n)}</b>${p.aka ? `<span class="mono">aka ${esc(p.aka)}</span>` : ""}<span class="city">${esc(lead.city)}</span>${p.why ? `<p class="why"><span class="mono">why they're here</span> ${esc(p.why)}</p>` : ""}<button class="pill" type="button" data-url="${esc(lead.url)}">tune in →</button></article>`;
-  }).join("");
-  if (!cards) return;
-  document.getElementById("pgrid").innerHTML = cards;
-  document.getElementById("people").hidden = false;
-  document.getElementById("pgrid").addEventListener("click", e => {
-    const b = e.target.closest("button[data-url]"); if (!b) return;
-    const s = SETS.find(x => x.url === b.dataset.url); if (!s) return;
-    tune(s.p, true, s, null, true); window.scrollTo({top: 0, behavior: "smooth"});
-  });
-}
 function buildDial(){
   let html = "", last = "";
   M.forEach(m => {
@@ -313,10 +292,9 @@ document.addEventListener("keydown", e => {
 });
 (async () => {
   try { await loadData(); } catch { stage.innerHTML = `<p class="empty">Feelings didn't load. <a href="/map.html">Open the feelings page instead</a></p>`; return; }
-  buildDial(); buildPeople();
+  buildDial();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === "spotlight" || h === "people") setTimeout(() => document.getElementById("people").scrollIntoView({behavior: "smooth"}), 300);
-  if (["feelings","suggest","why"].includes(h)) { location.replace("/map.html#" + h); return; }
+  if (["feelings","suggest","why","spotlight","people"].includes(h)) { location.replace("/map.html#" + (h === "people" ? "spotlight" : h)); return; }
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
   /* One set per new artist (their pinned set if they have one, else their newest), newest artists first. */
   const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
