@@ -146,7 +146,7 @@ const OPEN_WITH = {url: "https://soundcloud.com/dextercolt/noods-radio-darker-th
 const FEATURED = null; /* e.g. "https://www.youtube.com/watch?v=sr26ra3qNAg" = Alex Maha */
 const NEWDAYS = 30;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
-const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "");
+const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "") || (a.ord || 99) - (b.ord || 99);
 const playable = s => s.plat === "YouTube" ? !!ytId(s.url) : /soundcloud\.com\/[^/]+\/[^/?#]+/.test(s.url) && !/\/sets\//.test(s.url);
 let M = [], GROUPS = [], SETS = [], PEOPLE = [], BY = {}, hop = null, cur = null, queue = [], qi = 0, player = null, isPlaying = false, tick = 0, apiSC = null, apiYT = null;
 const stage = document.getElementById("stage"), row = document.getElementById("row"), scroller = document.getElementById("scroller");
