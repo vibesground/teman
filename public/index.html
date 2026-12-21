@@ -15,7 +15,7 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
 body{font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:26px 26px;background-attachment:fixed}
 a{color:inherit}
 a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.wrap{max-width:1120px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 40px);min-height:100vh;display:flex;flex-direction:column;gap:30px}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 40px);min-height:100vh;display:flex;flex-direction:column;gap:30px}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .mark{display:inline-block;font-family:var(--display);font-weight:800;font-size:clamp(34px,5vw,46px);letter-spacing:-.02em;line-height:1;text-decoration:none;color:var(--ink);background:var(--lime);border:3px solid var(--ink);border-radius:16px;padding:10px 26px 14px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-2deg);transition:transform .2s}
 .mark:hover{transform:rotate(0)}
@@ -332,5 +332,7 @@ document.addEventListener("keydown", e => {
   const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2);
 })();
 </script>
+<script src="/discoball.js" defer></script>
+<script src="/mascot.js" defer></script>
 </body>
 </html>
