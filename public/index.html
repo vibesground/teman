@@ -282,11 +282,6 @@ function start(){
     }).catch(() => { note.textContent = "the SoundCloud player didn't load. Use the link instead."; });
   }
 }
-/* Click-outs: count when someone leaves for the selector (no personal data, just which set and which kind of link). */
-document.addEventListener("click", e => {
-  const a = e.target.closest('a[target="_blank"][href^="http"]'); if (!a || a.host === location.host) return;
-  try { navigator.sendBeacon("/api/out", new Blob([JSON.stringify({u: a.href, k: a.dataset.k || "listen", n: a.dataset.n || "", f: a.dataset.f || ""})], {type: "application/json"})); } catch {}
-});
 document.addEventListener("keydown", e => {
   if (!cur || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   const i = M.indexOf(cur);

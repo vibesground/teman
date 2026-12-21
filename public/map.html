@@ -1015,11 +1015,6 @@ function route(){
   if (BY[h]) mood(BY[h]); else if (h === "spotlight") spotlight(); else if (h === "why") why(); else home();
   scrollTo({top: 0, behavior: "auto"});
 }
-/* Click-outs: count when someone leaves for the selector (no personal data, just which set and which kind of link). */
-document.addEventListener("click", e => {
-  const o = e.target.closest('a[target="_blank"][href^="http"]');
-  if (o && o.host !== location.host) { try { navigator.sendBeacon("/api/out", new Blob([JSON.stringify({u: o.href, k: o.dataset.k || "listen", n: o.dataset.n || "", f: o.dataset.f || ""})], {type: "application/json"})); } catch {} }
-});
 document.addEventListener("click", e => { const a = e.target.closest("a[data-mood]"); if (a) preMood = a.dataset.mood; else if (e.target.closest('a[href="#suggest"]')) preMood = ""; });
 addEventListener("hashchange", route);
 route();

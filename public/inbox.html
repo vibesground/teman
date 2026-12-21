@@ -16,21 +16,14 @@ a{color:#17151C;word-break:break-all;text-decoration-thickness:2px}
 <h1>Suggestions</h1><p class="m">Private. Only you can read this: it needs your admin token.</p>
 <form class="row" id="f"><label class="m" for="t" style="align-self:center">token</label><input id="t" type="password" autocomplete="current-password" required><button>Open</button></form>
 <p id="msg" class="m" role="status"></p><div id="list"></div>
-<h1 id="oh" style="display:none;margin-top:36px">Click-outs</h1><div id="outs"></div>
+
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let tok=sessionStorage.getItem("tk")||"";const msg=document.getElementById("msg"),list=document.getElementById("list");
 async function load(){const r=await fetch("/api/suggestions",{headers:{authorization:"Bearer "+tok}});
  if(r.status===401){msg.textContent="That token didn't work.";return}if(r.status===503){msg.textContent="No admin token is set yet. Add ADMIN_TOKEN in Cloudflare (Settings → Variables and secrets).";return}
  const j=await r.json();sessionStorage.setItem("tk",tok);msg.textContent=j.items.length?j.items.length+" waiting":"Nothing yet.";
- loadOuts();list.innerHTML=j.items.map(i=>`<div class="card"><b>${esc(i.who)}</b><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url)}</a><div>Feeling: ${esc(i.mood)}</div><div>${esc(i.moment)}</div>${i.time?`<div class="m">${esc(i.time)}</div>`:""}<div class="m">${esc(i.at)}</div><div><button data-id="${esc(i.id)}">Done, remove</button></div></div>`).join("")}
-async function loadOuts(){const r=await fetch("/api/outs",{headers:{authorization:"Bearer "+tok}});if(!r.ok)return;const j=await r.json();
- document.getElementById("oh").style.display="inline-block";
- const max=Math.max(1,...j.days.map(x=>x.c));
- document.getElementById("outs").innerHTML=`<p class="m">People who left Teman for a selector. No names, no IPs, just which set. Bots can add a few.</p>
- <div class="card"><div><b>${j.d7}</b> in the last 7 days · <b>${j.d30}</b> in the last 30 · <b>${j.total}</b> in all</div><div class="m">${j.follow} of them went to follow or find the person, the rest to listen to the set</div></div>
- ${j.days.length?`<div class="card"><div class="m">last 30 days</div>${j.days.map(x=>`<div class="m">${esc(x.d)} <span style="display:inline-block;height:10px;width:${Math.round(x.c/max*60)+4}%;background:#D4FA5E;border:2px solid #17151C;border-radius:6px;vertical-align:middle"></span> ${x.c}</div>`).join("")}</div>`:""}
- ${j.sets.map(s=>`<div class="card"><b>${esc(s.n)}</b><div class="m">${s.k==="follow"?"follow / find them":"listen to the set"}${s.f?" · from "+esc(s.f):""}</div><div>${s.total} in all · ${s.d7} this week · ${s.d30} this month</div></div>`).join("")||'<p class="m">No click-outs yet.</p>'}`}
+list.innerHTML=j.items.map(i=>`<div class="card"><b>${esc(i.who)}</b><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url)}</a><div>Feeling: ${esc(i.mood)}</div><div>${esc(i.moment)}</div>${i.time?`<div class="m">${esc(i.time)}</div>`:""}<div class="m">${esc(i.at)}</div><div><button data-id="${esc(i.id)}">Done, remove</button></div></div>`).join("")}
 document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();tok=document.getElementById("t").value;load()});
 list.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;await fetch("/api/suggestions?id="+encodeURIComponent(b.dataset.id),{method:"DELETE",headers:{authorization:"Bearer "+tok}});load()});
 if(tok)load();
