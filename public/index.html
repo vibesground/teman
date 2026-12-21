@@ -90,6 +90,16 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 .meetlinks{display:flex;gap:8px;flex-wrap:wrap}
 .pill.follow{background:var(--lime)}
 .hop{font-family:var(--mono);font-size:12px;color:var(--ink);margin:0;justify-self:start;background:#fff;border:2px dashed var(--ink);border-radius:999px;padding:3px 12px}
+/* the people (spotlight) */
+.people{display:grid;gap:14px;scroll-margin-top:16px}
+.people h2{margin:0;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--ink)}
+.people .intro{margin:0;color:var(--ink);max-width:60ch}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.pc{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px;display:grid;gap:8px;align-content:start}
+.pc b{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;color:var(--ink);letter-spacing:-.02em}
+.pc .city{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:1px 9px;justify-self:start}
+.pc p{margin:0;font-size:15px;color:var(--ink)}
+.pc .pill{justify-self:start}
 /* quiet: the heavier feelings get a plainer room */
 .quiet .ticker,.quiet .sticker,.quiet .spark{display:none}
 .quiet .who::after{display:none}
@@ -101,14 +111,19 @@ nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
 <body>
 <div class="wrap" id="root">
   <header>
-    <a class="mark" href="/">Teman</a>
-    <nav aria-label="More"><a href="/map.html#spotlight">spotlight</a><i>·</i><a href="/map.html#feelings">the map</a><i>·</i><a href="/map.html#why">why</a></nav>
+    <a class="mark" href="/map.html#feelings">Teman</a>
+    <nav aria-label="More"><a href="#people">spotlight</a><i>·</i><a href="/map.html#feelings">the map</a><i>·</i><a href="/map.html#why">why</a></nav>
   </header>
   <div class="ticker" aria-hidden="true"><div><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span></div></div>
   <main class="stage" id="stage" aria-live="polite"><p class="empty">tuning…</p></main>
   <section class="dial" aria-label="Tune by feeling">
     <div class="dialhead"><span id="dialq">what are we feeling rn?</span><span id="dialhint">← → to tune ✦</span></div>
     <div class="scroller" id="scroller"><div class="row" id="row"></div></div>
+  </section>
+  <section class="people" id="people" aria-label="Artist spotlight" hidden>
+    <h2>artist spotlight ✦</h2>
+    <p class="intro">Artists I've met in person and heard play live.</p>
+    <div class="pgrid" id="pgrid"></div>
   </section>
   <div class="foot"><p class="mono" id="footline">no plays, no charts, no follower counts. just vibes ✦ sets shuffle every time.</p><span class="badge">teman = friend, in malay</span></div>
 </div>
@@ -154,6 +169,22 @@ function meetLinks(s){
   if (own) return `<a class="pill follow" href="https://soundcloud.com/${esc(up)}" target="_blank" rel="noopener" data-k="follow" data-n="${esc(s.n)}">follow ${esc(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b)\s+/i)[0])} on SoundCloud ↗</a>`;
   const series = (s.where.match(/\(([^)]+)\)\s*$/) || [])[1] || up;
   return `<a class="pill" href="https://soundcloud.com/${esc(up)}" target="_blank" rel="noopener" data-k="follow" data-n="${esc(s.n)}">more from ${esc(series)} ↗</a>`;
+}
+function buildPeople(){
+  const cards = PEOPLE.map(p => {
+    const mine = SETS.filter(s => ((p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url))) && playable(s) && BY[s.p]);
+    if (!mine.length) return "";
+    const lead = mine.find(s => s.top) || mine.slice().sort(byAdded)[0];
+    return `<article class="pc"><b>${esc(p.n)}</b>${p.aka ? `<span class="mono">aka ${esc(p.aka)}</span>` : ""}<span class="city">${esc(lead.city)}</span><p>${esc(p.note)}</p><button class="pill" type="button" data-url="${esc(lead.url)}">tune in →</button></article>`;
+  }).join("");
+  if (!cards) return;
+  document.getElementById("pgrid").innerHTML = cards;
+  document.getElementById("people").hidden = false;
+  document.getElementById("pgrid").addEventListener("click", e => {
+    const b = e.target.closest("button[data-url]"); if (!b) return;
+    const s = SETS.find(x => x.url === b.dataset.url); if (!s) return;
+    tune(s.p, true, s, null, true); window.scrollTo({top: 0, behavior: "smooth"});
+  });
 }
 function buildDial(){
   let html = "", last = "";
@@ -290,9 +321,10 @@ document.addEventListener("keydown", e => {
 });
 (async () => {
   try { await loadData(); } catch { stage.innerHTML = `<p class="empty">The map didn't load. <a href="/map.html">Open the map instead</a></p>`; return; }
-  buildDial();
+  buildDial(); buildPeople();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (["feelings","suggest","spotlight","why"].includes(h)) { location.replace("/map.html#" + h); return; }
+  if (h === "spotlight" || h === "people") setTimeout(() => document.getElementById("people").scrollIntoView({behavior: "smooth"}), 300);
+  if (["feelings","suggest","why"].includes(h)) { location.replace("/map.html#" + h); return; }
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
   /* One set per new artist (their pinned set if they have one, else their newest), newest artists first. */
   const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
