@@ -3,6 +3,9 @@
   "name": "teman",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  // Keep the workers.dev URLs off. Without these, every deploy turns them back on.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
