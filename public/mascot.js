@@ -75,8 +75,8 @@
     if (animate && !calm) { pop.classList.remove("swap"); void pop.offsetWidth; pop.classList.add("swap"); }
   }
   paint(false);
-  /* cat and dog take turns */
-  setInterval(function () { which = 1 - which; paint(true); }, 9000);
+  /* cat and dog take turns, but only when someone clicks or taps something */
+  document.addEventListener("click", function () { which = 1 - which; paint(true); }, true);
 
   var home = function () { return { x: innerWidth - 40, y: innerHeight - 40 }; };
   var tx = -100, ty = -100, x = tx, y = ty, seen = false, raf = 0, back = 0;
