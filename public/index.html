@@ -298,7 +298,9 @@ document.addEventListener("keydown", e => {
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
   /* One set per new artist (their pinned set if they have one, else their newest), newest artists first. */
   const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
-  const rota = fresh.filter((s, i) => fresh.findIndex(x => x.n === s.n) === i);
+  /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person, so they show once (their newest set). */
+  const who = s => { const p = personOf(s); return p ? "p:" + p.n : nrm(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b|x|with)\s+/i)[0]); };
+  const rota = fresh.filter((s, i) => fresh.findIndex(x => who(x) === who(s)) === i);
   let lead = null;
   const featured = FEATURED && SETS.find(s => s.url === FEATURED && playable(s) && BY[s.p]);
   if (!BY[h] && featured) lead = featured;
