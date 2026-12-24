@@ -301,19 +301,30 @@ document.addEventListener("keydown", e => {
   /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person, so they show once (their newest set). */
   const who = s => { const p = personOf(s); return p ? "p:" + p.n : nrm(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b|x|with)\s+/i)[0]); };
   let rota = fresh.filter((s, i) => fresh.findIndex(x => who(x) === who(s)) === i);
-  /* LEAD_FIRST: this selector opens the homepage on a visitor's first LEAD_VISITS visits, then the rotation carries on. */
-  const LEAD_FIRST = /^alex maha/i, LEAD_VISITS = 3;
+  /* LEAD_FIRST: the selector the homepage always opens on. */
+  const LEAD_FIRST = /^alex maha/i, AUTO_SECONDS = 10;
   const leadSet = rota.find(s => LEAD_FIRST.test(s.n)) || SETS.filter(s => LEAD_FIRST.test(s.n) && playable(s) && BY[s.p]).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || byAdded(a, b))[0];
   const rest = leadSet ? rota.filter(s => who(s) !== who(leadSet)) : rota;
   let lead = null;
   const featured = FEATURED && SETS.find(s => s.url === FEATURED && playable(s) && BY[s.p]);
   if (!BY[h] && featured) lead = featured;
-  else if (!BY[h] && (rota.length || leadSet)) {
-    let n = 0; try { n = +localStorage.getItem("teman.rotation2") || 0; localStorage.setItem("teman.rotation2", n + 1); } catch { n = 0; }
-    lead = leadSet && n < LEAD_VISITS ? leadSet : rest.length ? rest[(n - (leadSet ? LEAD_VISITS : 0)) % rest.length] : leadSet;
-  }
+  /* The homepage opens on LEAD_FIRST, then moves to the next newly added selector every AUTO_SECONDS,
+     until the visitor presses play, taps or types anything. */
+  const order = (leadSet ? [leadSet] : []).concat(rest);
+  if (!BY[h] && !featured && order.length) lead = order[0];
   tune(BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
-  const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2);
+  const centre = () => { const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2); };
+  centre();
+  if (!BY[h] && !featured && order.length > 1) {
+    let ai = 0, auto = true;
+    const stopAuto = () => { auto = false; clearInterval(cycle); };
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => document.addEventListener(ev, stopAuto, {once: true, passive: true}));
+    const cycle = setInterval(() => {
+      if (!auto || isPlaying || document.hidden) return;
+      ai = (ai + 1) % order.length; const s = order[ai];
+      tune(s.p, "init", s); centre();
+    }, AUTO_SECONDS * 1000);
+  }
 })();
 </script>
 <script src="/discoball.js" defer></script>
