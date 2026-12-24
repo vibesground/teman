@@ -296,14 +296,18 @@ document.addEventListener("keydown", e => {
   const h = decodeURIComponent(location.hash.slice(1));
   if (["feelings","suggest","why","spotlight","people"].includes(h)) { location.replace("/map.html#" + (h === "people" ? "spotlight" : h)); return; }
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
-  /* The homepage rotates through the latest batch: every selector added on the most recent "added" date,
-     one slot each (their pinned set, else their newest), in a fresh random order each visit. */
+  /* The homepage opens on LEAD_FIRST, then (if nobody touches anything) moves every AUTO_SECONDS through the latest batch:
+     every selector added on the most recent "added" date, one slot each, in a fresh random order each visit. */
   const okSet = s => playable(s) && BY[s.p];
   const latest = SETS.filter(s => s.added && okSet(s)).map(s => s.added).sort().pop();
   const batch = SETS.filter(s => s.added === latest && okSet(s)).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (a.ord || 99) - (b.ord || 99));
   /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person. */
   const who = s => { const p = personOf(s); return p ? "p:" + p.n : nrm(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b|x|with)\s+/i)[0]); };
-  const order = shuffle(batch.filter((s, i) => batch.findIndex(x => who(x) === who(s)) === i));
+  /* LEAD_FIRST: the homepage always opens on this selector; the latest batch rotates after them. */
+  const LEAD_FIRST = /^alex maha/i;
+  const leadSet = SETS.filter(s => LEAD_FIRST.test(s.n) && okSet(s)).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || byAdded(a, b))[0];
+  const rotation = shuffle(batch.filter((s, i) => batch.findIndex(x => who(x) === who(s)) === i)).filter(s => !leadSet || who(s) !== who(leadSet));
+  const order = (leadSet ? [leadSet] : []).concat(rotation);
   const AUTO_SECONDS = 10;
   let lead = null;
   const featured = FEATURED && SETS.find(s => s.url === FEATURED && playable(s) && BY[s.p]);
