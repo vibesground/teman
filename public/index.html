@@ -314,7 +314,8 @@ document.addEventListener("keydown", e => {
   if (!BY[h] && !featured && order.length) lead = order[0];
   tune(BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
   const centre = () => { const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2); };
-  centre();
+  const clean = () => { if (!BY[h]) history.replaceState(null, "", location.pathname + location.search); };
+  centre(); clean();
   if (!BY[h] && !featured && order.length > 1) {
     let ai = 0, auto = true;
     const stopAuto = () => { auto = false; clearInterval(cycle); };
@@ -322,7 +323,7 @@ document.addEventListener("keydown", e => {
     const cycle = setInterval(() => {
       if (!auto || isPlaying || document.hidden) return;
       ai = (ai + 1) % order.length; const s = order[ai];
-      tune(s.p, "init", s); centre();
+      tune(s.p, "init", s); centre(); clean();
     }, AUTO_SECONDS * 1000);
   }
 })();
