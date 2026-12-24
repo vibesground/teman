@@ -300,13 +300,17 @@ document.addEventListener("keydown", e => {
   const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
   /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person, so they show once (their newest set). */
   const who = s => { const p = personOf(s); return p ? "p:" + p.n : nrm(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b|x|with)\s+/i)[0]); };
-  const rota = fresh.filter((s, i) => fresh.findIndex(x => who(x) === who(s)) === i);
+  let rota = fresh.filter((s, i) => fresh.findIndex(x => who(x) === who(s)) === i);
+  /* LEAD_FIRST: this selector opens the homepage on a visitor's first LEAD_VISITS visits, then the rotation carries on. */
+  const LEAD_FIRST = /^alex maha/i, LEAD_VISITS = 3;
+  const leadSet = rota.find(s => LEAD_FIRST.test(s.n)) || SETS.filter(s => LEAD_FIRST.test(s.n) && playable(s) && BY[s.p]).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || byAdded(a, b))[0];
+  const rest = leadSet ? rota.filter(s => who(s) !== who(leadSet)) : rota;
   let lead = null;
   const featured = FEATURED && SETS.find(s => s.url === FEATURED && playable(s) && BY[s.p]);
   if (!BY[h] && featured) lead = featured;
-  else if (!BY[h] && rota.length) {
-    let n = 0; try { const v = localStorage.getItem("teman.rotation"); n = v === null ? Math.floor(Math.random() * rota.length) : (+v || 0); localStorage.setItem("teman.rotation", n + 1); } catch { n = Math.floor(Math.random() * rota.length); }
-    lead = rota[n % rota.length];
+  else if (!BY[h] && (rota.length || leadSet)) {
+    let n = 0; try { n = +localStorage.getItem("teman.rotation2") || 0; localStorage.setItem("teman.rotation2", n + 1); } catch { n = 0; }
+    lead = leadSet && n < LEAD_VISITS ? leadSet : rest.length ? rest[(n - (leadSet ? LEAD_VISITS : 0)) % rest.length] : leadSet;
   }
   tune(BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
   const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2);
