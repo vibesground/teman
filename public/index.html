@@ -296,22 +296,18 @@ document.addEventListener("keydown", e => {
   const h = decodeURIComponent(location.hash.slice(1));
   if (["feelings","suggest","why","spotlight","people"].includes(h)) { location.replace("/map.html#" + (h === "people" ? "spotlight" : h)); return; }
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
-  /* One set per new artist (their pinned set if they have one, else their newest), newest artists first. */
-  const fresh = SETS.filter(s => isNew(s) && playable(s) && BY[s.p]).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
-  /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person, so they show once (their newest set). */
+  /* The homepage rotates through the latest batch: every selector added on the most recent "added" date,
+     one slot each (their pinned set, else their newest), in a fresh random order each visit. */
+  const okSet = s => playable(s) && BY[s.p];
+  const latest = SETS.filter(s => s.added && okSet(s)).map(s => s.added).sort().pop();
+  const batch = SETS.filter(s => s.added === latest && okSet(s)).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (a.ord || 99) - (b.ord || 99));
+  /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person. */
   const who = s => { const p = personOf(s); return p ? "p:" + p.n : nrm(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b|x|with)\s+/i)[0]); };
-  let rota = fresh.filter((s, i) => fresh.findIndex(x => who(x) === who(s)) === i);
-  /* LEAD_FIRST: always lands somewhere in the first three the homepage shows (in a random spot each visit). */
-  const LEAD_FIRST = /^alex maha/i, AUTO_SECONDS = 10;
-  const leadSet = rota.find(s => LEAD_FIRST.test(s.n)) || SETS.filter(s => LEAD_FIRST.test(s.n) && playable(s) && BY[s.p]).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || byAdded(a, b))[0];
-  const rest = leadSet ? rota.filter(s => who(s) !== who(leadSet)) : rota;
+  const order = shuffle(batch.filter((s, i) => batch.findIndex(x => who(x) === who(s)) === i));
+  const AUTO_SECONDS = 10;
   let lead = null;
   const featured = FEATURED && SETS.find(s => s.url === FEATURED && playable(s) && BY[s.p]);
   if (!BY[h] && featured) lead = featured;
-  /* The homepage opens on one of the first three, then moves to the next newly added selector every AUTO_SECONDS,
-     until the visitor presses play, taps or types anything. */
-  const top3 = shuffle((leadSet ? [leadSet] : []).concat(rest.slice(0, leadSet ? 2 : 3)));
-  const order = top3.concat(rest.slice(leadSet ? 2 : 3));
   if (!BY[h] && !featured && order.length) lead = order[0];
   tune(BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
   const centre = () => { const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2); };
