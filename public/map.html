@@ -309,7 +309,7 @@ const EMBED = true; // true only on your own hosting: Claude-hosted pages block 
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const NEWDAYS = 30; // sets added within this many days get a "new" sticker
+const NEWDAYS = 45; // sets added within this many days get a "new" sticker
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "") || (a.ord || 99) - (b.ord || 99);
 /* Newest additions always come first (newest at the top); everything else keeps its shuffle. */
