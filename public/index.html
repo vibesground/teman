@@ -6,124 +6,146 @@
 <title>Teman</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FCF2E0;--dot:#E2D3B8;--ink:#17151C;--text:#2E2840;--muted:rgba(46,40,64,.74);--faint:rgba(46,40,64,.55);--line:rgba(23,21,28,.16);--lime:#D4FA5E;--a:#F7A072;--beat:2.4s;
---display:"Bricolage Grotesque","Space Grotesk",system-ui,sans-serif;--body:"Space Grotesk",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+:root{--bg:#FCF2E0;--ink:#17151C;--soft:#4A4355;--card:#FFFDF7;--lime:#D4FA5E;--a:#F7A072;--beat:.6s;
+--display:"Bricolage Grotesque","Space Grotesk",system-ui,sans-serif;--body:"Space Grotesk",system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}
-body{font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:26px 26px;background-attachment:fixed}
-a{color:inherit}
-a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 40px);min-height:100vh;display:flex;flex-direction:column;gap:30px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.mark{display:inline-block;font-family:var(--display);font-weight:800;font-size:clamp(34px,5vw,46px);letter-spacing:-.02em;line-height:1;text-decoration:none;color:var(--ink);background:var(--lime);border:3px solid var(--ink);border-radius:16px;padding:10px 26px 14px;box-shadow:6px 6px 0 var(--ink);transform:rotate(-2deg);transition:transform .2s}
-.mark:hover{transform:rotate(0)}
-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:14px}
-nav a{text-decoration:none;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:7px 18px}
-nav a:hover{background:var(--lime)}
-nav i{font-style:normal;color:var(--ink)}
-.mono{font-family:var(--mono);font-size:13px;color:var(--ink)}
-.stage{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:clamp(24px,5vw,64px);align-items:center;flex:1}
-.disc{position:relative;aspect-ratio:1;width:100%;filter:drop-shadow(6px 6px 0 var(--ink))}
-.vinyl{position:absolute;inset:0;border-radius:50%;border:3px solid var(--ink);background:conic-gradient(from 0deg,var(--a),color-mix(in srgb,var(--a) 45%,#000),var(--a),color-mix(in srgb,var(--a) 45%,#000),var(--a));animation:spin calc(var(--beat) * 4) linear infinite;animation-play-state:paused;transition:background .6s}
-.playing .vinyl{animation-play-state:running}
-.hole{position:absolute;inset:16%;border-radius:50%;background:var(--ink)}
-.label{position:absolute;inset:27%;border-radius:50%;background:var(--a);border:3px solid var(--ink);display:grid;place-items:center;text-align:center;color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(15px,1.9vw,24px);letter-spacing:-.01em;line-height:1.05;padding:10%;overflow-wrap:normal;word-break:keep-all;hyphens:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.np{display:grid;gap:12px;min-width:0}
-.kicker{font-family:var(--mono);font-size:13px;color:var(--ink);justify-self:start;background:var(--a);border:2px solid var(--ink);border-radius:999px;padding:3px 12px}
-.who{font-family:var(--display);font-weight:800;font-size:clamp(44px,7.5vw,88px);line-height:.95;letter-spacing:-.03em;margin:0;color:var(--ink);text-wrap:balance}
-.where{font-size:19px;margin:0;font-weight:500}
-.sound{color:var(--muted);margin:0;max-width:56ch}
-.cult{margin:2px 0 0;max-width:56ch;font-size:15px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;box-shadow:3px 3px 0 var(--ink);transform:rotate(-.6deg)}
-.tags{display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink)}
-.tags span{border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff}
-.ctl{display:flex;align-items:center;gap:14px;margin-top:8px;flex-wrap:wrap}
-.play{width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:var(--lime);color:var(--ink);font-size:22px;cursor:pointer;flex:none;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
-.play:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
-.bar{flex:1;min-width:120px;height:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--a)}
-.pill{font-family:var(--mono);font-size:13px;cursor:pointer;border:2.5px solid var(--ink);color:var(--ink);background:#fff;border-radius:999px;padding:9px 16px;text-decoration:none}
-.pill:hover{background:var(--lime)}
-.slot{margin-top:6px;max-width:640px}
-.slot iframe,.slot div.yt{width:100%;border:2.5px solid var(--ink);border-radius:12px;background:#000}
-.slot .yt{aspect-ratio:16/9}.slot .sc{height:120px;background:#fff}
-.note{font-family:var(--mono);font-size:12px;color:var(--faint);margin:6px 0 0}
-.dial{display:grid;gap:12px}
-.dialhead{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--ink)}
-.scroller{position:relative;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 0 16px;scrollbar-width:thin}
-.row{display:flex;align-items:center;gap:8px;width:max-content;padding:0 40vw 0 0}
-.f{scroll-snap-align:center;font-family:var(--display);font-weight:500;font-size:22px;line-height:1;color:var(--ink);background:transparent;border:2.5px solid transparent;border-radius:999px;padding:9px 16px 11px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
-.f:hover{border-color:var(--ink);background:#fff}
-.f[aria-pressed="true"]{background:var(--c);border-color:var(--ink);font-weight:800;box-shadow:3px 3px 0 var(--ink)}
-.gl{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 18px;border-left:2px dotted var(--line);white-space:nowrap}
-.empty{color:var(--text);font-size:22px;font-weight:500}
-.empty a{text-underline-offset:4px}
-@media (max-width:760px){.stage{grid-template-columns:1fr}.disc{max-width:300px;margin:0 auto}nav{font-size:13px;gap:8px}nav i{display:none}}
-@media (prefers-reduced-motion:reduce){.vinyl{animation:none}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-/* gen z quirk layer */
-.ticker{overflow:hidden;border-block:3px solid var(--ink);background:var(--ink);color:var(--lime);font-family:var(--mono);font-size:13px;font-weight:700;margin:0 -24px;transform:rotate(-1deg)}
-.ticker div{display:inline-flex;gap:28px;padding:8px 0;white-space:nowrap;animation:tick 38s linear infinite}
-@keyframes tick{to{transform:translateX(-50%)}}
-.label.long{font-size:clamp(11px,1.45vw,18px);padding:6%}
-.disc .sticker{position:absolute;z-index:2;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:4px 11px;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
-.disc .s1{top:4%;right:-4%;transform:rotate(9deg);background:var(--lime)}
-.disc .s2{bottom:6%;left:-6%;transform:rotate(-7deg)}
-.spark{position:absolute;z-index:2;font-size:26px;color:var(--ink);animation:twinkle 2.4s ease-in-out infinite}
-.spark.a{top:-4%;left:8%}.spark.b{bottom:-2%;right:10%;font-size:18px;animation-delay:-1.2s}
-@keyframes twinkle{50%{transform:scale(.6) rotate(45deg);opacity:.55}}
-.kicker{transform:rotate(-2deg)}
-.who::after{content:" ✦";font-size:.45em;vertical-align:.9em;color:var(--a);-webkit-text-stroke:2px var(--ink)}
-.f:nth-child(odd):hover{transform:rotate(-3deg)}.f:nth-child(even):hover{transform:rotate(3deg)}
-.f[aria-pressed="true"]{transform:rotate(-2deg)}
-nav a:nth-of-type(1){transform:rotate(-2deg)}nav a:nth-of-type(3){transform:rotate(2deg)}
-nav a,.pill{transition:transform .15s,background .15s}
-nav a:hover,.pill:hover{animation:wobble .4s ease-in-out}
-@keyframes wobble{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
-.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.foot .badge{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;transform:rotate(3deg)}
-@media (prefers-reduced-motion:reduce){.ticker div,.spark,nav a:hover,.pill:hover{animation:none}}
-/* who is behind the set */
-.meet{display:grid;gap:8px;max-width:60ch;margin-top:4px}
-.lab2{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
-.meetlinks{display:flex;gap:8px;flex-wrap:wrap}
-.pill.follow{background:var(--lime)}
-.hop{font-family:var(--mono);font-size:12px;color:var(--ink);margin:0;justify-self:start;background:#fff;border:2px dashed var(--ink);border-radius:999px;padding:3px 12px}
-/* the people (spotlight) */
-.people{display:grid;gap:14px;scroll-margin-top:16px}
-.people h2{margin:0;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--ink)}
-.people .intro{margin:0;color:var(--ink);max-width:60ch}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.pc{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px;display:grid;gap:8px;align-content:start}
-.pc b{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;color:var(--ink);letter-spacing:-.02em}
-.pc .city{font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:1px 9px;justify-self:start}
-.pc p{margin:0;font-size:15px;color:var(--ink)}
-.pc .why .mono{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.pc .pill{justify-self:start}
-/* quiet: the heavier feelings get a plainer room */
-.quiet .ticker,.quiet .sticker,.quiet .spark{display:none}
-.quiet .who::after{display:none}
-.quiet .kicker,.quiet .mark,.quiet nav a,.quiet .cult,.quiet .f[aria-pressed="true"],.quiet .foot .badge{transform:none}
-.quiet .cult{box-shadow:none}
-.quiet nav a:hover,.quiet .pill:hover{animation:none}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a,button{color:inherit;font-family:inherit}
+button{cursor:pointer}
+a{text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.page{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(env(safe-area-inset-top) + 24px) 64px 0;height:calc(env(safe-area-inset-top) + 84px);position:relative;z-index:2}
+.mark{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;letter-spacing:-.03em;text-decoration:none;background:var(--lime);border:3px solid var(--ink);border-radius:11px;padding:8px 14px 10px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-2deg)}
+nav{display:flex;gap:4px;font-weight:500}
+nav a{padding:12px 10px;text-decoration:none}
+nav a:hover,nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+main{flex:1;display:flex}
+.say{flex:0 0 44%;min-width:0;padding:16px 24px 32px 64px;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.wait .say{visibility:hidden}
+.feeling{display:flex;align-items:center;gap:12px}
+.feeling b{border:2px solid var(--ink);border-radius:6px;padding:4px 10px}
+#moment{font-family:var(--display);font-weight:800;font-size:clamp(36px,min(4.4vw,7.6vh),68px);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
+.quiet #moment{font-weight:500}
+.open #moment{display:none}
+#slot iframe{display:block;width:100%;border:3px solid var(--ink);border-radius:14px;background:var(--ink)}
+#slot .sc{height:126px}#slot .yt{aspect-ratio:16/9;height:auto}
+#slot:empty,#note:empty{display:none}
+#note{font-size:15px;font-weight:500}
+.set{display:flex;align-items:flex-start;gap:16px}
+#play{flex:none;width:72px;height:72px;border-radius:50%;background:var(--lime);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center;padding:0;transition:transform .1s,box-shadow .1s}
+#play:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.set>div{min-width:0;flex:1}
+.name{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+#who{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+#new{background:var(--lime);border:2px solid var(--ink);border-radius:6px;padding:1px 8px 2px;font-size:14px;font-weight:700;transform:rotate(3deg)}
+.quiet #new{display:none}
+#where{font-size:15px;font-weight:500;margin-top:6px}
+#sound{font-size:15px;color:var(--soft);margin-top:4px}
+#moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:560px}
+#moves button{text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:8px 10px 10px;min-height:62px;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+#moves button:hover{box-shadow:3px 3px 0 var(--ink)}
+#moves span{font-size:14px}#moves b{font-size:16px;line-height:1.1}
+#about{border-top:2px solid var(--ink);padding-top:16px;max-width:560px;font-size:17px;line-height:1.5}
+#about:empty{display:none}
+#about p+p,#abouttext p+p{margin-top:10px}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;font-size:15px;font-weight:500}
+.links>*{padding:10px 0;background:none;border:0;font:inherit;text-decoration:underline;text-underline-offset:4px}
+#aboutbtn{display:none}
+.none #play,.none #out,.none #aboutbtn{display:none}
+#stage{flex:1 1 0;min-width:0;position:sticky;top:0;height:max(520px,calc(100vh - 84px));overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage:active{cursor:grabbing}
+#ball{position:absolute;inset:0;width:100%;height:100%}
+.tile{position:absolute;left:0;top:0;background:none;border:0;padding:4px;font-family:var(--display);font-weight:800;font-size:var(--fs);line-height:1;letter-spacing:-.025em;cursor:inherit}
+.tile:focus-visible{outline-offset:-8px}
+#allbtn{position:absolute;right:18px;top:14px;min-height:44px}
+.btn{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:0 9px;font-size:15px;font-weight:700}
+.btn:hover{background:var(--lime)}
+#pet{position:absolute;left:0;top:0;width:76px;height:76px;pointer-events:none}
+#pet svg{display:block;overflow:visible;transform-origin:50% 100%}
+#pet .d,#pet.dog .c{display:none}#pet.dog .d{display:inline}
+#pet .tail{transform-origin:43px 52px}
+.playing:not(.quiet) #pet svg{animation:bob var(--beat) ease-in-out infinite alternate}
+.playing:not(.quiet) #pet .tail{animation:wag var(--beat) ease-in-out infinite alternate}
+@keyframes bob{from{transform:rotate(-7deg)}to{transform:translateY(-6px) rotate(7deg)}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+dialog{color:var(--ink);background:var(--bg);border:3px solid var(--ink);border-radius:20px;padding:0;box-shadow:6px 6px 0 var(--ink)}
+dialog::backdrop{background:rgba(23,21,28,.45)}
+dialog h2{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.05;letter-spacing:-.03em}
+#list{width:min(1040px,calc(100vw - 48px));max-height:calc(100dvh - 48px)}
+#list>div{padding:24px 28px 32px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dhead .btn{min-height:44px;padding:0 16px}
+#groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px 32px;margin-top:24px}
+#groups h3{font-size:16px;font-weight:500;margin-bottom:10px}
+#groups section>div{display:flex;flex-wrap:wrap;gap:8px}
+#groups button{min-height:44px;border:2px solid var(--ink);border-radius:6px;padding:0 12px;font-size:16px;font-weight:700}
+#aboutbox{width:100%;max-width:560px}
+#aboutbox>div{padding:24px 20px calc(env(safe-area-inset-bottom) + 24px)}
+#abouttext{margin:12px 0 20px;font-size:17px;line-height:1.5}
+#aboutbox .btn{width:100%;min-height:48px;background:var(--lime);font-size:16px}
+@media (max-width:760px){
+header{padding:calc(env(safe-area-inset-top) + 14px) 20px 0;height:calc(env(safe-area-inset-top) + 66px)}
+main{flex-direction:column}
+.say{flex:none;padding:8px 20px 4px;gap:13px}
+#moment{font-size:32px}#who{font-size:27px}
+#where,#sound{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#about,#more{display:none}#aboutbtn{display:block}
+#stage{flex:1 0 320px;height:auto;position:relative}
+#list{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none}
+#list>div{padding:20px 20px 40px}
+#aboutbox{max-width:none;margin:auto 0 0;border-width:3px 0 0;border-radius:20px 20px 0 0;box-shadow:none}
+}
+@media (max-width:359px){.mark{font-size:22px;padding:7px 10px 9px}nav a{padding:12px 6px}#moves b{font-size:14px;overflow-wrap:anywhere}#moves button{padding:8px 7px 10px}}
+@media (prefers-reduced-motion:reduce){#pet svg,#pet .tail{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap" id="root">
+<div class="page wait" id="root">
   <header>
-    <a class="mark" href="/map.html#feelings">Teman</a>
-    <nav aria-label="More"><a href="/#listen">listen</a><i>·</i><a href="/map.html#feelings">feelings</a><i>·</i><a href="/map.html#spotlight">spotlight</a><i>·</i><a href="/map.html#why">why</a></nav>
+    <a class="mark" href="/">Teman</a>
+    <nav aria-label="Main"><a href="/#listen" aria-current="page">listen</a><a href="/map.html#spotlight">spotlight</a><a href="/map.html#why">why</a></nav>
   </header>
-  <div class="ticker" aria-hidden="true"><div><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span><span>tune by feeling, not by fame</span><span>✦</span><span>sea selectors only</span><span>✦</span><span>no algorithm, just my ear</span><span>✦</span><span>made in sg ✦ for the whole region</span><span>✦</span><span>lepak · rindu · shiok · tahan</span><span>✦</span><span>press play, touch grass later</span><span>✦</span><span>your fyp could never</span><span>✦</span></div></div>
-  <main class="stage" id="stage" aria-live="polite"><p class="empty">tuning…</p></main>
-  <section class="dial" aria-label="Tune by feeling">
-    <div class="dialhead"><span id="dialq">what are we feeling rn?</span><span id="dialhint">← → to tune ✦</span></div>
-    <div class="scroller" id="scroller"><div class="row" id="row"></div></div>
-  </section>
-  <div class="foot"><p class="mono" id="footline">no plays, no charts, no follower counts. just vibes ✦ sets shuffle every time.</p><span class="badge">teman = friend, in malay</span></div>
+  <main>
+    <section class="say" aria-label="Now">
+      <p class="feeling"><b id="chip"></b><span id="local"></span></p>
+      <h1 id="moment"></h1>
+      <div id="slot"></div>
+      <p id="note" role="status"></p>
+      <div class="set">
+        <button type="button" id="play" aria-label="Play"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path id="icon" d="M8 3l19 12L8 27z" fill="#17151C"/></svg></button>
+        <div aria-live="polite">
+          <div class="name"><h2 id="who"></h2><span id="new" hidden>just added</span></div>
+          <p id="where"></p>
+          <p id="sound"></p>
+        </div>
+      </div>
+      <div id="moves"></div>
+      <div id="about"></div>
+      <div class="links">
+        <button type="button" id="aboutbtn">About this set</button>
+        <a id="out" target="_blank" rel="noopener">Open</a>
+        <a id="more" href="/map.html">All sets</a>
+      </div>
+    </section>
+    <section id="stage" aria-label="Feelings, on a disco ball. Drag to turn it. Neighbours are close in mood, and higher up is faster.">
+      <canvas id="ball" aria-hidden="true"></canvas>
+      <div id="tiles"></div>
+      <div id="pet" aria-hidden="true"><svg viewBox="0 0 64 64" width="76" height="76" stroke="#17151C" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <g class="c" fill="#FFF8EC"><path class="tail" d="M43 52 C58 52 60 36 52 31" fill="none"/><ellipse cx="32" cy="48" rx="12" ry="10"/><ellipse cx="18" cy="44" rx="4" ry="7"/><ellipse cx="46" cy="44" rx="4" ry="7"/><ellipse cx="26" cy="58" rx="5" ry="3"/><ellipse cx="38" cy="58" rx="5" ry="3"/><path d="M18 22 L19 6 L31 15 Z"/><path d="M46 22 L45 6 L33 15 Z"/><circle cx="32" cy="28" r="15"/><path d="M23 28 q3 -4.5 6 0 M35 28 q3 -4.5 6 0" fill="none"/><path d="M30 32 h4 l-2 2.4 Z" fill="#FF6FB5" stroke-width="1.6"/><path d="M28.5 36.4 q1.8 1.6 3.5 -.6 q1.7 2.2 3.5 .6" fill="none" stroke-width="1.8"/></g>
+        <g class="d" fill="#EDBE8E"><path class="tail" d="M43 52 C54 54 58 42 54 36" fill="none"/><ellipse cx="32" cy="48" rx="12" ry="10"/><ellipse cx="18" cy="44" rx="4" ry="7"/><ellipse cx="46" cy="44" rx="4" ry="7"/><ellipse cx="26" cy="58" rx="5" ry="3"/><ellipse cx="38" cy="58" rx="5" ry="3"/><path d="M20 14 C9 14 8 32 15 36 C21 32 22 22 20 14 Z" fill="#B9783F"/><path d="M44 14 C55 14 56 32 49 36 C43 32 42 22 44 14 Z" fill="#B9783F"/><circle cx="32" cy="28" r="15"/><ellipse cx="32" cy="34" rx="8" ry="6" fill="#FFF8EC" stroke-width="2"/><path d="M23 25 q3 -4.5 6 0 M35 25 q3 -4.5 6 0" fill="none"/><ellipse cx="32" cy="31.4" rx="3.4" ry="2.5" fill="#17151C" stroke="none"/><path d="M28.6 36 q3.4 3.4 6.8 0" fill="none" stroke-width="1.8"/></g>
+      </svg></div>
+      <button type="button" class="btn" id="allbtn">All feelings</button>
+    </section>
+  </main>
 </div>
+<dialog id="list" aria-labelledby="listname"><div><div class="dhead"><h2 id="listname">All feelings</h2><button type="button" class="btn" data-close>Close</button></div><div id="groups"></div></div></dialog>
+<dialog id="aboutbox" aria-labelledby="aboutname"><div><h2 id="aboutname"></h2><div id="abouttext"></div><button type="button" class="btn" data-close>Back to the music</button></div></dialog>
 <script>
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -143,10 +165,10 @@ const NEWDAYS = 45;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "") || (a.ord || 99) - (b.ord || 99);
 const playable = s => s.plat === "YouTube" ? !!ytId(s.url) : /soundcloud\.com\/[^/]+\/[^/?#]+/.test(s.url) && !/\/sets\//.test(s.url);
-let M = [], GROUPS = [], SETS = [], PEOPLE = [], BY = {}, hop = null, cur = null, queue = [], qi = 0, player = null, isPlaying = false, tick = 0, apiSC = null, apiYT = null;
-const stage = document.getElementById("stage"), row = document.getElementById("row"), scroller = document.getElementById("scroller");
+let M = [], GROUPS = [], SETS = [], PEOPLE = [], BY = {}, cur = null, queue = [], qi = 0, player = null, isPlaying = false, loading = false, run = 0, tick = 0, apiSC = null, apiYT = null;
+const $ = id => document.getElementById(id), root = $("root"), stage = $("stage");
 
-/* One source of truth: the data lives in index.html (the crawl edits it there). */
+/* One source of truth: the data lives in map.html (the crawl edits it there). */
 async function loadData(){
   const t = await (await fetch("/map.html", {cache: "no-cache"})).text();
   const grab = name => { const m = t.match(new RegExp("^const " + name + " = (\\[.*\\]);\\s*$", "m")); if (!m) throw new Error(name); return JSON.parse(m[1]); };
@@ -157,30 +179,131 @@ const QUIET = new Set(["lonely", "tahan", "burning"]);
 const isQuiet = id => !!BY[id] && (BY[id].g === "si" || QUIET.has(id));
 const personOf = s => PEOPLE.find(p => (p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url)));
 const nrm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, "");
-function buildDial(){
-  let html = "", last = "";
-  M.forEach(m => {
-    if (m.g !== last) { last = m.g; const g = GROUPS.find(x => x.k === m.g); html += `<span class="gl">${esc(g ? g.n : "")}</span>`; }
-    html += `<button class="f" type="button" data-id="${esc(m.id)}" aria-pressed="false" style="--c:${esc(m.col)}">${esc(m.n)}</button>`;
-  });
-  row.innerHTML = html;
-  row.addEventListener("click", e => { const b = e.target.closest(".f"); if (b) tune(b.dataset.id, true); });
+
+/* ---------- colour ---------- */
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const css = c => `rgb(${c.join(",")})`;
+const WHITE = [255, 255, 255], CREAM = [252, 242, 224], INK = [23, 21, 28];
+const tint = m => css(mix(rgb(m.col), WHITE, .34)); /* light enough for ink text on every feeling */
+
+/* ---------- the ball: every feeling is a block of mirror tiles ----------
+   Around the ball: neighbouring moods. Up the ball: faster. It only redraws when something moves. */
+const RING = ["dn", "mo", "so", "si", "ad", "mi"], LATS = [52, 18, -16, -50], HALF = 17, D = Math.PI / 180;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const ball = {yaw: 0, pitch: 0, R: 0, cx: 0, cy: 0, lift: 0, w: 0, h: 0, raf: 0, dragged: false, cells: [], step: 45};
+const cv = $("ball"), ctx = cv.getContext("2d");
+const noise = i => { const x = Math.sin(i * 127.1) * 43758.5; return x - Math.floor(x); };
+function buildBall(){
+  const known = RING.flatMap(k => M.filter(m => m.g === k)), list = known.concat(M.filter(m => !known.includes(m)));
+  const cols = Math.ceil(list.length / 4); ball.step = 360 / cols; ball.cells = [];
+  for (let c = 0; c < cols; c++) {
+    const col = list.slice(c * 4, c * 4 + 4).sort((a, b) => b.bpm - a.bpm);
+    LATS.forEach((lat, r) => ball.cells.push({m: col[r] || null, lon: c * ball.step, lat}));
+  }
+  ball.cells.forEach(c => { if (!c.m) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "tile"; b.textContent = c.m.n; b.hidden = true;
+    b.addEventListener("click", () => { if (!ball.dragged) go(c.m.id); });
+    c.b = b; $("tiles").appendChild(b); });
+}
+const cellOf = id => ball.cells.find(c => c.m && c.m.id === id);
+function measure(){
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  const small = w < 560, dpr = Math.min(devicePixelRatio || 1, 2);
+  ball.w = w; ball.h = h;
+  ball.R = small ? Math.min(w * .74, 330) : Math.max(180, Math.min(w * .495, (h - 92) / 1.72));
+  ball.cx = w / 2; ball.cy = 78 + ball.R;
+  const mid = (78 + Math.min(h, ball.cy + ball.R)) / 2;
+  ball.lift = Math.asin(Math.max(-1, Math.min(1, (ball.cy - mid) / ball.R))) / D;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stage.style.setProperty("--fs", (ball.R * .067).toFixed(1) + "px");
+  $("pet").style.transform = `translate(${(ball.cx - 38).toFixed(1)}px,${(ball.cy - ball.R - 70).toFixed(1)}px)`;
+  const c = cur && cellOf(cur.id); if (c) { cancelAnimationFrame(ball.raf); ball.yaw = c.lon; ball.pitch = c.lat - ball.lift; }
+  drawBall();
+}
+function drawBall(){
+  if (!cur || !ball.w) return;
+  const {R, cx, cy, yaw, step} = ball, cp = Math.cos(ball.pitch * D), sp = Math.sin(ball.pitch * D), quiet = isQuiet(cur.id);
+  const P = (lon, lat) => { const a = (lon - yaw) * D, b = lat * D, x = Math.cos(b) * Math.sin(a), y = Math.sin(b), z = Math.cos(b) * Math.cos(a); return [x, y * cp - z * sp, y * sp + z * cp]; };
+  const path = pts => { ctx.beginPath(); pts.forEach((q, i) => { const p = P(q[0], q[1]), X = cx + R * p[0], Y = cy - R * p[1]; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath(); };
+  const disc = (dx, fill) => { ctx.beginPath(); ctx.arc(cx + dx, cy + dx, R, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); };
+  const facet = (l0, l1, a0, a1, base, n, on) => {
+    const p = P((l0 + l1) / 2, (a0 + a1) / 2); if (p[2] <= .02) return;
+    const light = p[0] * -.45 + p[1] * .6 + p[2] * .66, j = noise(n);
+    let c = mix(base, INK, Math.max(0, .34 - light * .4)); if (!on) c = mix(c, WHITE, j * .3); if (light > .9 && j > .55) c = mix(c, WHITE, .72);
+    path([[l0, a0], [l1, a0], [l1, a1], [l0, a1]]); ctx.fillStyle = css(c); ctx.fill(); ctx.strokeStyle = "#FFF9EC"; ctx.lineWidth = 1; ctx.stroke();
+  };
+  const block = c => { const w = step / 3, e = step / 2, pts = [];
+    for (let i = 0; i <= 3; i++) pts.push([c.lon - e + i * w, c.lat - HALF]); pts.push([c.lon + e, c.lat]);
+    for (let i = 3; i >= 0; i--) pts.push([c.lon - e + i * w, c.lat + HALF]); pts.push([c.lon - e, c.lat]); path(pts); };
+  ctx.clearRect(0, 0, ball.w, ball.h); ctx.lineJoin = "round";
+  disc(9, "#17151C"); disc(0, "#FCF2E0"); ctx.strokeStyle = "#17151C"; ctx.lineWidth = 5; ctx.stroke();
+  let n = 0;
+  for (const c of ball.cells) {
+    const on = !!c.m && c.m.id === cur.id;
+    let base = c.m ? mix(rgb(c.m.col), WHITE, on ? .12 : .34) : CREAM; if (quiet && !on) base = mix(base, [226, 215, 196], .72);
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) facet(c.lon - step / 2 + a * step / 3, c.lon - step / 2 + (a + 1) * step / 3, c.lat - HALF + b * HALF, c.lat - HALF + (b + 1) * HALF, base, ++n, on);
+  }
+  for (const s of [1, -1]) for (const [l0, l1] of [[s > 0 ? 69 : 67, 79], [79, 89.9]]) for (let a = 0; a < 24; a++) { n++; facet(a * 15, a * 15 + 15, Math.min(s * l0, s * l1), Math.max(s * l0, s * l1), mix(CREAM, [176, 168, 190], noise(n + 40) * .8), n, false); }
+  let front = null;
+  for (const c of ball.cells) {
+    const p = P(c.lon, c.lat), on = !!c.m && c.m.id === cur.id;
+    if (p[2] > .16) { if (on) front = c; else { block(c); ctx.strokeStyle = "#17151C"; ctx.lineWidth = 1.4; ctx.stroke(); } }
+    if (!c.b) continue;
+    /* The label is a real button, laid on the ball with the same projection as its tiles. */
+    const a = (c.lon - yaw) * D, b = c.lat * D, E = [Math.cos(a), Math.sin(a) * sp];
+    const N = [-Math.sin(b) * Math.sin(a), Math.cos(b) * cp + Math.sin(b) * Math.cos(a) * sp];
+    const show = p[2] > .3 && N[1] > .56; c.b.hidden = !show; if (!show) continue;
+    const w = R * Math.cos(b) * step * D * .97, h = R * .57;
+    c.b.style.cssText = `width:${w.toFixed(0)}px;height:${h.toFixed(0)}px;margin:${(-h / 2).toFixed(1)}px 0 0 ${(-w / 2).toFixed(1)}px;opacity:${Math.min(1, (p[2] - .3) * 5).toFixed(2)};transform:translate(${(cx + R * p[0]).toFixed(1)}px,${(cy - R * p[1]).toFixed(1)}px) matrix(${[E[0], -E[1], -N[0], N[1], 0, 0].map(v => v.toFixed(3)).join(",")})`;
+    c.b.setAttribute("aria-pressed", on);
+  }
+  if (front) { block(front); ctx.strokeStyle = "#17151C"; ctx.lineWidth = 5; ctx.stroke(); }
+}
+function spinTo(id, jump){
+  const c = cellOf(id); if (!c) return;
+  cancelAnimationFrame(ball.raf);
+  const y0 = ball.yaw, p0 = ball.pitch, dy = ((c.lon - y0) % 360 + 540) % 360 - 180, dp = c.lat - ball.lift - p0;
+  if (jump || calm.matches) { ball.yaw = y0 + dy; ball.pitch = p0 + dp; drawBall(); return; }
+  const t0 = performance.now();
+  const step = t => { const x = Math.max(0, Math.min(1, (t - t0) / 650)), e = 1 - Math.pow(1 - x, 3); ball.yaw = y0 + dy * e; ball.pitch = p0 + dp * e; drawBall(); if (x < 1) ball.raf = requestAnimationFrame(step); };
+  ball.raf = requestAnimationFrame(step);
+}
+stage.addEventListener("pointerdown", e => {
+  if (e.button) return;
+  const x0 = e.clientX, y0 = e.clientY, yaw = ball.yaw, pitch = ball.pitch, id = e.pointerId; ball.dragged = false;
+  const move = v => { if (v.pointerId !== id) return; const dx = v.clientX - x0, dy = v.clientY - y0;
+    if (!ball.dragged && Math.hypot(dx, dy) < 7) return;
+    ball.dragged = true; cancelAnimationFrame(ball.raf);
+    ball.yaw = yaw - dx / ball.R / D; ball.pitch = Math.max(-82, Math.min(82, pitch + dy / ball.R / D)); drawBall(); };
+  const up = v => { if (v.pointerId !== id) return; removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); setTimeout(() => { ball.dragged = false; }, 0); };
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+});
+/* The cat and the dog take turns, but only when someone clicks or taps something. */
+document.addEventListener("click", () => { if (!ball.dragged) $("pet").classList.toggle("dog"); }, true);
+
+/* ---------- all the feelings, as a list ---------- */
+function buildList(){
+  $("groups").innerHTML = GROUPS.map(g => `<section><h3>${esc(g.n)}</h3><div>${M.filter(m => m.g === g.k).map(m => `<button type="button" data-id="${esc(m.id)}" style="background:${tint(m)}">${esc(m.n)}</button>`).join("")}</div></section>`).join("");
+  $("groups").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("list").close(); go(b.dataset.id); } });
+  $("allbtn").textContent = $("listname").textContent = `All ${M.length} feelings`;
+  $("allbtn").addEventListener("click", () => $("list").showModal());
+  document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
 }
 function stopPlayer(){
-  clearInterval(tick); isPlaying = false; document.getElementById("root").classList.remove("playing");
+  clearInterval(tick); isPlaying = false; loading = false; root.classList.remove("playing", "open"); $("slot").innerHTML = ""; say(""); face();
   if (player && player.destroy) { try { player.destroy(); } catch {} }
-  player = null;
+  player = null; run++;
 }
-function tune(id, user, lead, hopFrom, autoplay){
+/* Someone picked a feeling: keep the music going if it was on. */
+function go(id){ if (cur && cur.id === id) { spinTo(id); return; } tune(id, false, null, isPlaying || loading); }
+function tune(id, jump, lead, autoplay){
   const m = BY[id]; if (!m) return;
-  stopPlayer(); cur = m; hop = hopFrom || null;
-  const q = isQuiet(id); document.getElementById("root").classList.toggle("quiet", q);
-  document.getElementById("dialq").textContent = q ? "take your time" : "what are we feeling rn?";
-  document.getElementById("footline").textContent = q ? "no plays, no charts, no follower counts. take your time." : "no plays, no charts, no follower counts. just vibes ✦ sets shuffle every time.";
+  stopPlayer(); cur = m;
+  const q = isQuiet(id); root.classList.toggle("quiet", q);
   history.replaceState(null, "", "#" + id);
   document.documentElement.style.setProperty("--a", m.col);
   document.documentElement.style.setProperty("--beat", (60 / m.bpm) + "s");
-  row.querySelectorAll(".f").forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-pressed", on); if (on && user !== "init") b.scrollIntoView({inline: "center", block: "nearest", behavior: "smooth"}); });
   /* Newest additions first (newest at the top), then this feeling's own sets, then visitors; the rest shuffle. */
   /* Order: just-added sets first (newest at the top), then pinned, then older additions, then the rest shuffled. */
   const here = SETS.filter(s => (s.p === id || s.also.includes(id)) && playable(s)), fresh = here.filter(isNew).sort(byAdded), rest = here.filter(s => !isNew(s));
@@ -188,69 +311,46 @@ function tune(id, user, lead, hopFrom, autoplay){
   queue = fresh.concat(rest.filter(pin).sort(byAdded), rest.filter(s => !pin(s) && s.added).sort(byAdded), shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id)));
   if (lead && queue.includes(lead)) queue = [lead].concat(queue.filter(s => s !== lead));
   qi = 0;
-  render();
+  render(); spinTo(id, jump);
   if (autoplay) start();
 }
-function meetBlock(s){
-  const P = personOf(s);
+/* Elaine's own words on the person, unless the set's note already says them. */
+function personNote(s){
+  const P = personOf(s); if (!P) return "";
   const words = x => String(x).toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean);
-  const overlaps = (a, b) => { const w = words(a), t = " " + words(b).join(" ") + " "; for (let i = 0; i + 6 <= w.length; i++) if (t.includes(" " + w.slice(i, i + 6).join(" ") + " ")) return true; return false; };
-  const note = P && !(s.cult && overlaps(P.note, s.cult)) ? `<p class="cult"><b>Elaine on ${esc(P.n)}:</b> ${esc(P.note)}</p>` : "";
-  if (!note) return "";
-  return `<div class="meet"><span class="lab2">the person behind this set</span>${note}</div>`;
-}
-function further(){
-  const s = queue[qi], m = cur; if (!s || !m) return;
-  const wasOn = isPlaying || !!player;
-  const near = new Set(M.filter(x => x.g === m.g && x.id !== m.id).map(x => x.id).concat(s.also || []));
-  near.delete(m.id);
-  const ok = x => playable(x) && BY[x.p] && x.p !== m.id && !x.also.includes(m.id) && x.url !== s.url;
-  let pool = SETS.filter(x => ok(x) && (near.has(x.p) || x.also.some(a => near.has(a))));
-  if (!pool.length) pool = SETS.filter(ok);
-  const away = pool.filter(x => x.ctry !== s.ctry);
-  const pick = shuffle(away.length ? away : pool)[0]; if (!pick) return;
-  tune(pick.p, true, pick, {from: m.n, ctry: pick.ctry}, wasOn);
+  const w = words(P.note), t = " " + words(s.cult || "").join(" ") + " ";
+  for (let i = 0; i + 6 <= w.length; i++) if (t.includes(" " + w.slice(i, i + 6).join(" ") + " ")) return "";
+  return `<p><b>Elaine on ${esc(P.n)}:</b> ${esc(P.note)}</p>`;
 }
 function render(){
   const m = cur, s = queue[qi];
-  if (!s) { stage.innerHTML = `<p class="empty">No sets with a direct player in <b>${esc(m.n)}</b> yet. Try a neighbouring feeling below.</p>`; return; }
-  const tags = [s.tex, s.setg, s.tod, s.bpm ? s.bpm + " bpm" : null].filter(Boolean);
-  stage.innerHTML = `
-  <div class="disc" aria-hidden="true"><div class="vinyl"></div><div class="hole"></div><div class="label${m.n.split(" ").some(w => w.length > 9) ? " long" : ""}">${esc(m.n)}</div><span class="sticker s1">${isNew(s) ? "just added ✦" : "now spinning"}</span><span class="sticker s2">${esc(s.city)}</span><span class="spark a">✦</span><span class="spark b">✦</span></div>
-  <div class="np">
-    <div class="kicker">${esc(m.n)} · ${esc(m.l)}</div>
-    ${hop ? `<p class="hop">a little further · from ${esc(hop.from)} · ${esc(hop.ctry)}</p>` : ""}
-    <h1 class="who">${esc(s.n)}</h1>
-    <p class="where">${esc(s.where)}</p>
-    <p class="sound">${esc(s.sound)}</p>
-    ${s.cult ? `<p class="cult">${esc(s.cult)}</p>` : ""}
-    ${meetBlock(s)}
-    <div class="tags"><span>${esc(s.city)}</span>${tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
-    <div class="ctl">
-      <button class="play" id="play" type="button" aria-label="Play">▶</button>
-      <div class="bar" aria-hidden="true"><i id="prog"></i></div>
-      <button class="pill" id="skip" type="button">next set, same feeling →</button>
-      <button class="pill" id="further" type="button">somewhere a little further →</button>
-      <a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener" data-k="listen" data-n="${esc(s.n)}" data-f="${esc(m.id)}">open on ${esc(s.plat)} ↗</a>
-    </div>
-    <div class="slot" id="slot"></div>
-    <p class="note" id="note">${qi + 1} of ${queue.length} in this feeling · it plays on this page, then rolls into the next</p>
-  </div>`;
-  document.getElementById("play").addEventListener("click", togglePlay);
-  document.getElementById("skip").addEventListener("click", () => next(false));
-  document.getElementById("further").addEventListener("click", further);
+  $("chip").textContent = m.n; $("chip").style.background = tint(m); $("local").textContent = m.l; $("moment").textContent = m.m;
+  const total = SETS.filter(x => x.p === m.id || x.also.includes(m.id)).length;
+  $("more").href = "/map.html#" + m.id; $("more").textContent = total === 1 ? `The one set in ${m.n}` : `All ${total} sets in ${m.n}`;
+  const moves = [["Lean into", BY[m.gd]], ["Drift to", BY[m.st]]].filter(x => x[1]);
+  $("moves").innerHTML = (queue.length > 1 ? `<button type="button" data-stay><span>Stay in</span><b>${esc(m.n)}</b></button>` : "")
+    + moves.map(([v, x]) => `<button type="button" data-id="${esc(x.id)}" style="background:${tint(x)}"><span>${v}</span><b>${esc(x.n)}</b></button>`).join("");
+  root.classList.toggle("none", !s);
+  if (!s) { $("who").textContent = "Nothing to play here yet"; $("where").textContent = "Try a neighbouring feeling."; $("sound").textContent = $("about").innerHTML = $("abouttext").innerHTML = ""; $("new").hidden = true; return; }
+  const place = s.where + (s.where.includes(s.city) ? "" : ", " + s.city);
+  $("who").textContent = s.n; $("where").textContent = place; $("sound").textContent = s.sound; $("new").hidden = !isNew(s);
+  const own = (s.cult && s.cult !== s.sound ? `<p>${esc(s.cult)}</p>` : "") + personNote(s);
+  $("about").innerHTML = own; $("aboutname").textContent = s.n;
+  $("abouttext").innerHTML = `<p><b>${esc(place)}</b></p><p>${esc(s.sound)}</p>${own}<p><a href="${$("more").href}">${esc($("more").textContent)}</a></p>`;
+  $("out").href = s.url; $("out").textContent = `Open on ${s.plat}`;
+  face();
 }
-function setPlaying(v){
-  isPlaying = v; document.getElementById("root").classList.toggle("playing", v);
-  const b = document.getElementById("play"); if (b) { b.textContent = v ? "❚❚" : "▶"; b.setAttribute("aria-label", v ? "Pause" : "Play"); }
-}
-function setProg(x){ const p = document.getElementById("prog"); if (p) p.style.width = Math.max(0, Math.min(100, x * 100)) + "%"; }
+function face(){ const s = queue[qi], on = isPlaying || loading; $("icon").setAttribute("d", on ? "M6 4h6v22H6zM18 4h6v22h-6z" : "M8 3l19 12L8 27z"); $("play").setAttribute("aria-label", (on ? "Pause " : "Play ") + (s ? s.n : "")); }
+function say(t){ $("note").textContent = t; }
+function setPlaying(v){ isPlaying = v; loading = false; root.classList.toggle("playing", v); face(); }
 function next(auto){
-  const wasOn = auto || isPlaying || !!player; stopPlayer();
-  qi = (qi + 1) % queue.length; hop = null; render();
+  const wasOn = auto || isPlaying || loading; stopPlayer();
+  if (!queue.length) return;
+  qi = (qi + 1) % queue.length; render();
   if (wasOn) start();
 }
 function togglePlay(){
+  if (loading && !player) { stopPlayer(); return; }
   if (!player) { start(); return; }
   if (player.kind === "yt") isPlaying ? player.p.pauseVideo() : player.p.playVideo();
   else player.w.toggle();
@@ -258,46 +358,53 @@ function togglePlay(){
 function loadSC(){ return apiSC || (apiSC = new Promise((ok, no) => { const x = document.createElement("script"); x.src = "https://w.soundcloud.com/player/api.js"; x.onload = () => ok(window.SC); x.onerror = no; document.head.appendChild(x); })); }
 function loadYT(){ return apiYT || (apiYT = new Promise((ok, no) => { if (window.YT && YT.Player) return ok(window.YT); window.onYouTubeIframeAPIReady = () => ok(window.YT); const x = document.createElement("script"); x.src = "https://www.youtube.com/iframe_api"; x.onerror = no; document.head.appendChild(x); })); }
 function start(){
-  const s = queue[qi], slot = document.getElementById("slot"), note = document.getElementById("note"); if (!s) return;
-  note.textContent = "loading…";
+  const s = queue[qi], slot = $("slot"), note = $("note"); if (!s) return;
+  const mine = ++run, live = () => mine === run; /* false once someone has moved on to another set */
+  loading = true; root.classList.add("open"); face(); say("Loading the player…");
   if (s.plat === "YouTube") {
     slot.innerHTML = `<div class="yt" id="ytp"></div>`;
     loadYT().then(YT => {
-      const p = new YT.Player("ytp", {host: "https://www.youtube-nocookie.com", videoId: ytId(s.url), playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, start: ytStart(s.url)},
-        events: {onReady: e => { player = {kind: "yt", p: e.target, destroy: () => e.target.destroy()}; e.target.playVideo(); },
-          onStateChange: e => { if (e.data === 1) { setPlaying(true); note.textContent = "playing on this page"; clearInterval(tick); tick = setInterval(() => { try { const d = p.getDuration(); if (d) setProg(p.getCurrentTime() / d); } catch {} }, 500); }
+      if (!live()) return;
+      new YT.Player("ytp", {host: "https://www.youtube-nocookie.com", videoId: ytId(s.url), playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, start: ytStart(s.url)},
+        events: {onReady: e => { if (!live()) { try { e.target.destroy(); } catch {} return; } player = {kind: "yt", p: e.target, destroy: () => e.target.destroy()}; e.target.playVideo(); },
+          onStateChange: e => { if (!live()) return; if (e.data === 1) { setPlaying(true); note.textContent = ""; }
             else if (e.data === 2) { setPlaying(false); } else if (e.data === 0) { next(true); } },
-          onError: () => { note.textContent = "this one won't play here. Skipping on…"; setTimeout(() => next(true), 1500); }}});
-    }).catch(() => { note.textContent = "the YouTube player didn't load. Use the link instead."; });
+          onError: () => { if (!live()) return; setPlaying(false); if (queue.length > 1) { note.textContent = "This one won't play here. Moving to the next set…"; setTimeout(() => { if (live()) next(true); }, 1500); } else note.textContent = "This one won't play here. Open it on YouTube instead."; }}});
+    }).catch(() => { if (!live()) return; apiYT = null; loading = false; face(); note.textContent = "The YouTube player didn't load. Open the set on YouTube instead."; });
   } else {
     const u = s.url.replace("//m.soundcloud.com", "//soundcloud.com").split(/[?#]/)[0], from = startSec(s.url) * 1000, col = getComputedStyle(document.documentElement).getPropertyValue("--a").trim().replace("#", "");
     slot.innerHTML = `<iframe class="sc" title="${esc(s.n)} on SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23${col}&auto_play=true&visual=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false"></iframe>`;
     loadSC().then(SC => {
+      if (!live()) return;
       const w = SC.Widget(slot.querySelector("iframe"));
       player = {kind: "sc", w, destroy: () => { try { w.pause(); } catch {} slot.innerHTML = ""; }};
       let jumped = !from;
-      w.bind(SC.Widget.Events.PLAY, () => { setPlaying(true); note.textContent = "playing on this page"; if (!jumped) { jumped = true; w.seekTo(from); } });
-      w.bind(SC.Widget.Events.PAUSE, () => setPlaying(false));
-      w.bind(SC.Widget.Events.PLAY_PROGRESS, e => setProg(e.relativePosition));
-      w.bind(SC.Widget.Events.FINISH, () => next(true));
-      setTimeout(() => { if (!isPlaying && player && player.w === w) note.textContent = "press play on the player if it hasn't started"; }, 3500);
-    }).catch(() => { note.textContent = "the SoundCloud player didn't load. Use the link instead."; });
+      w.bind(SC.Widget.Events.PLAY, () => { if (!live()) return; setPlaying(true); note.textContent = ""; if (!jumped) { jumped = true; w.seekTo(from); } });
+      w.bind(SC.Widget.Events.PAUSE, () => { if (live()) setPlaying(false); });
+      w.bind(SC.Widget.Events.FINISH, () => { if (live()) next(true); });
+      setTimeout(() => { if (live() && loading) { loading = false; face(); note.textContent = "Press play on the player if it hasn't started."; } }, 3500);
+    }).catch(() => { if (!live()) return; apiSC = null; loading = false; face(); note.textContent = "The SoundCloud player didn't load. Open the set on SoundCloud instead."; });
   }
 }
 document.addEventListener("keydown", e => {
-  if (!cur || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (!cur || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector("dialog[open]")) return;
   const i = M.indexOf(cur);
-  if (e.key === "ArrowRight") { tune(M[(i + 1) % M.length].id, true); e.preventDefault(); }
-  if (e.key === "ArrowLeft") { tune(M[(i + M.length - 1) % M.length].id, true); e.preventDefault(); }
+  if (e.key === "ArrowRight") { go(M[(i + 1) % M.length].id); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { go(M[(i + M.length - 1) % M.length].id); e.preventDefault(); }
 });
+$("play").addEventListener("click", togglePlay);
+$("moves").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.dataset.id ? go(b.dataset.id) : next(false); });
+$("aboutbtn").addEventListener("click", () => $("aboutbox").showModal());
 (async () => {
-  try { await loadData(); } catch { stage.innerHTML = `<p class="empty">Feelings didn't load. <a href="/map.html">Open the feelings page instead</a></p>`; return; }
-  buildDial();
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (["feelings","suggest","why","spotlight","people"].includes(h)) { location.replace("/map.html#" + (h === "people" ? "spotlight" : h)); return; }
+  try { await loadData(); } catch { root.classList.remove("wait"); $("moment").textContent = "The feelings didn't load."; $("sound").textContent = "Check your connection, then reload the page."; root.classList.add("none"); return; }
+  buildBall(); buildList();
+  const okSet = s => playable(s) && BY[s.p];
+  let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch {}
+  if (["suggest","why","spotlight","people"].includes(h)) { location.replace("/map.html#" + (h === "why" ? h : "spotlight")); return; }
+  /* #play=<link to a set>: the spotlight page sends people straight to one set. */
+  const asked = h.startsWith("play=") ? SETS.find(s => s.url === h.slice(5) && okSet(s)) : null;
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
   /* The latest batch: every selector added on the most recent "added" date, one slot each. */
-  const okSet = s => playable(s) && BY[s.p];
   const latest = SETS.filter(s => s.added && okSet(s)).map(s => s.added).sort().pop();
   const batch = SETS.filter(s => s.added === latest && okSet(s)).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (a.ord || 99) - (b.ord || 99));
   /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person. */
@@ -322,13 +429,15 @@ document.addEventListener("keydown", e => {
   const featured = FEATURED && SETS.find(s => s.url === FEATURED && playable(s) && BY[s.p]);
   if (!BY[h] && featured) lead = featured;
   if (!BY[h] && !featured && order.length) lead = order[n % order.length];
-  tune(BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id, "init", lead);
-  const centre = () => { const b = row.querySelector('[aria-pressed="true"]'); if (b) scroller.scrollLeft = Math.max(0, b.offsetLeft - scroller.clientWidth / 2 + b.offsetWidth / 2); };
-  const clean = () => { if (!BY[h]) history.replaceState(null, "", location.pathname + location.search); };
-  centre(); clean();
+  if (asked) lead = asked;
+  const id = BY[h] ? h : lead ? lead.p : opener ? OPEN_WITH.feeling : shuffle(M)[0].id;
+  cur = BY[id]; measure();
+  tune(id, true, lead);
+  if (!BY[h]) history.replaceState(null, "", location.pathname + location.search);
+  new ResizeObserver(() => { if (stage.clientWidth !== ball.w || stage.clientHeight !== ball.h) measure(); }).observe(stage);
+  root.classList.remove("wait");
+  if (h === "all" || h === "feelings") $("list").showModal();
 })();
 </script>
-<script src="/discoball.js" defer></script>
-<script src="/mascot.js" defer></script>
 </body>
 </html>
