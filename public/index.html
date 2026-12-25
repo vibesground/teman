@@ -89,6 +89,7 @@ dialog h2{font-family:var(--display);font-weight:800;font-size:32px;line-height:
 #aboutbox>div{padding:24px 20px calc(env(safe-area-inset-bottom) + 24px)}
 #abouttext{margin:12px 0 20px;font-size:17px;line-height:1.5}
 #aboutbox .btn{width:100%;min-height:48px;background:var(--lime);font-size:16px}
+@media (min-width:761px) and (max-width:1100px){.say{padding-left:32px}header{padding-left:32px;padding-right:32px}#moves{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}#moves b{font-size:15px}}
 @media (max-width:760px){
 header{padding:calc(env(safe-area-inset-top) + 14px) 20px 0;height:calc(env(safe-area-inset-top) + 66px)}
 main{flex-direction:column}
@@ -96,6 +97,7 @@ main{flex-direction:column}
 #moment{font-size:32px}#who{font-size:27px}
 #where,#sound{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #about,#more{display:none}#aboutbtn{display:block}
+#moves button{padding:8px 7px 10px}#moves b{font-size:min(15px,3.7vw);letter-spacing:-.02em}
 #stage{flex:1 0 320px;height:auto;position:relative}
 #list{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none}
 #list>div{padding:20px 20px 40px}
