@@ -6,7 +6,7 @@
 <title>Teman</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Space+Grotesk:wght@400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Beige sticker world: cream dotted paper, ink outlines, lime accents. Moving scenes sit in dark "screens". */
@@ -279,15 +279,46 @@ footer .badge{display:inline-block;margin-top:10px;background:var(--lime);border
 .spotlinks a:hover{background:var(--lime)}
 .spotlinks .spotmood{background:var(--c)}
 @media (prefers-reduced-motion:reduce){.spot{transform:none}}
+/* ===== header and spotlight, matching the disco ball front page ===== */
+.wrap>header{position:relative;left:50%;transform:translateX(-50%);width:100vw;padding:4px 64px 0;flex-wrap:nowrap}
+.mark{font-size:26px;letter-spacing:-.03em;border-radius:11px;padding:8px 14px 10px;box-shadow:4px 4px 0 var(--ink)}
+.mark:hover{transform:rotate(-2deg)}
+header nav{gap:4px;flex-wrap:nowrap;font-family:var(--body);font-size:16px;font-weight:500;letter-spacing:0}
+header nav a,header nav a[aria-current="page"]{background:none;border:0;box-shadow:none;transform:none;padding:12px 10px}
+header nav a:hover,header nav a[aria-current="page"]{background:none;animation:none;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.back{color:var(--ink);font-family:var(--body);font-size:15px;font-weight:500}
+.spotpage>canvas{display:none!important}
+.spotpage{background-image:none}
+.spotview{max-width:none}
+.spottop{position:relative;left:50%;transform:translateX(-50%);width:100vw;padding:44px 64px 32px}
+.spotview h1,.band h2{font-family:var(--display);font-weight:800;color:var(--ink)}
+.spotview h1{font-size:40px;line-height:1.05;letter-spacing:-.03em;margin:0 0 14px}
+.spotview h1::after{content:none}
+.spotview .spotintro{font-size:17px;line-height:1.5;max-width:68ch;margin:0;color:var(--ink)}
+.bands{position:relative;left:50%;transform:translateX(-50%);width:100vw;border-top:3px solid var(--ink)}
+.band{background:var(--c);border-bottom:3px solid var(--ink);padding:34px 64px;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);gap:32px;align-items:center;color:var(--ink)}
+.band h2{font-size:clamp(52px,8.2vw,132px);line-height:.95;letter-spacing:-.045em;margin:0;color:var(--ink);overflow-wrap:break-word}
+.band .aka{font-size:16px;font-weight:500;margin:12px 0 0;color:var(--ink)}
+.band .say{font-size:18px;line-height:1.45;margin:0 0 16px;max-width:52ch;color:var(--ink)}
+.band ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;justify-items:start}
+.band li{margin:0;max-width:100%}
+.band li a{display:flex;align-items:center;gap:10px;min-height:44px;background:#FFFDF7;border:2px solid var(--ink);border-radius:12px;padding:8px 14px;font-size:16px;line-height:1.25;font-weight:700;text-decoration:none;color:var(--ink)}
+.band li a:hover{box-shadow:3px 3px 0 var(--ink)}
+.band li svg{flex:none}
+@media (max-width:760px){
+.wrap>header{padding:0 20px}
+.spottop{padding:26px 20px 22px}.spotview h1{font-size:32px}.spotview .spotintro{font-size:16px}
+.band{grid-template-columns:minmax(0,1fr);gap:12px;padding:22px 20px 24px}.band h2{font-size:clamp(44px,15vw,58px)}.band .say{font-size:16px}
+}
+@media (max-width:359px){.mark{font-size:22px;padding:7px 10px 9px}header nav a,header nav a[aria-current="page"]{padding:12px 6px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a class="mark" href="/map.html#feelings">Teman</a>
+    <a class="mark" href="/">Teman</a>
     <nav aria-label="Main">
       <a href="/#listen">listen</a>
-      <a href="#feelings" data-nav="feelings">feelings</a>
       <a href="#spotlight" data-nav="spotlight">spotlight</a>
       <a href="#why" data-nav="why">why</a>
     </nav>
@@ -821,7 +852,7 @@ function mood(m){
   const also = freshFirst(SETS.filter(s => s.p !== m.id && !pinned(s, m.id) && s.also.includes(m.id)), m.id).slice(0, 6);
   const g = BY[m.gd], x = BY[m.st], G = GBY[m.g];
   app.innerHTML = `<section class="view">
-    <a class="back" href="#feelings">← all feelings</a>
+    <a class="back" href="/#${m.id}">← back to the ball</a>
     <div class="scene big" id="sc" aria-label="A moving picture of ${esc(m.n)}, pulsing at about ${m.bpm} beats per minute. Tap it.">
       <span class="hint">tap anywhere · ${m.bpm} bpm</span>
       ${doors(m)}
@@ -979,31 +1010,34 @@ function why(){
 const SPOTLIGHT = PEOPLE.map(p => ({n: p.n, aka: p.aka, note: p.note, why: p.why,
   match: s => (p.nameRe && new RegExp(p.nameRe).test(s.n)) || (p.urlRe && new RegExp(p.urlRe).test(s.url))}));
 function spotlight(){
-  const card = (a, i) => {
-    const sets = SETS.filter(a.match);
-    const city = sets.length ? sets[0].city : "";
-    return `<article class="spot" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
-      <div class="spothead"><h2>${esc(a.n)}</h2>${a.aka ? `<span class="spotaka">aka ${esc(a.aka)}</span>` : ""}${city ? `<span class="spotcity">${esc(city)}</span>` : ""}</div>
-      <p class="spotwhy"><b>why they're in the spotlight</b>${esc(a.why)}</p>
-      <ul class="spotsets">${sets.map(s => { const m = BY[s.p];
-        return `<li><span class="spotwhere">${esc(s.where)}</span>
-          <span class="spotlinks">${m ? `<a class="spotmood" href="#${m.id}" style="--c:${m.col}">${esc(m.n)}</a>` : ""}<a href="${esc(s.url)}" target="_blank" rel="noopener" data-k="listen" data-n="${esc(s.n)}" data-f="${esc(s.p)}">listen on ${esc(s.plat)} ↗</a></span></li>`; }).join("")}</ul>
+  const light = hex => { const n = parseInt(hex.slice(1), 16); return `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v + (255 - v) * .34)).join(",")})`; };
+  const used = new Set();
+  const band = a => {
+    const sets = SETS.filter(a.match).sort(byAdded);
+    /* Each artist takes the colour of a feeling they play, never the same one twice in the list. */
+    const mood = sets.map(s => BY[s.p]).filter(Boolean), m = mood.find(x => !used.has(x.id)) || mood[0]; if (m) used.add(m.id);
+    return `<article class="band" style="--c:${m ? light(m.col) : "#FFFDF7"}">
+      <div><h2>${esc(a.n)}</h2>${a.aka ? `<p class="aka">also ${esc(a.aka)}</p>` : ""}</div>
+      <div><p class="say">${esc(a.why)}</p>
+        <ul>${sets.map(s => { const f = BY[s.p], ok = previewable(s) && f;
+          return `<li><a href="${ok ? "/#play=" + encodeURIComponent(s.url) : esc(s.url)}"${ok ? "" : ' target="_blank" rel="noopener"'}><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1l12 7L1 15z" fill="#17151C"/></svg><span>${esc(s.where)}</span></a></li>`; }).join("")}</ul></div>
     </article>`;
   };
-  app.innerHTML = `<section class="view prose spotview">
-    <div class="scene" id="sc"></div>
-    <h1>Artist Spotlight: 2026</h1>
-    <p class="spotintro">Artists I've met in person and heard play live. Each of them carries a lot of heart, talent, skill, humility and generosity. They don't play for follower counts, hype, ego, or to look 'cool'. They stand out for doing it differently. Even more impressive, their social media presence is purely organic. Every time I've gone up to one of them and told them how their music made me feel, they've answered with the same kindness: "This is why I play."</p>
-    ${SPOTLIGHT.map(card).join("")}
+  cancelAnimationFrame(raf); cv.remove();
+  app.innerHTML = `<section class="view spotview">
+    <div class="spottop"><h1>Artist Spotlight: 2026</h1>
+    <p class="spotintro">Artists I've met in person and heard play live. Each of them carries a lot of heart, talent, skill, humility and generosity. They don't play for follower counts, hype, ego, or to look 'cool'. They stand out for doing it differently. Even more impressive, their social media presence is purely organic. Every time I've gone up to one of them and told them how their music made me feel, they've answered with the same kindness: "This is why I play."</p></div>
+    <div class="bands">${SPOTLIGHT.map(band).join("")}</div>
   </section>`;
-  mountScene(document.getElementById("sc"), {bpm: 96, col: "#D4FA5E", kick: .3, kind: "wave"});
 }
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   document.querySelectorAll("nav a").forEach(a => a.removeAttribute("aria-current"));
   if (h === "suggest") { location.replace("#spotlight"); return; }
   const navKey = h === "spotlight" || h === "why" ? h : "feelings";
-  document.querySelector(`nav a[data-nav="${navKey}"]`).setAttribute("aria-current", "page");
+  if (navKey === "feelings" && !BY[h]) { location.replace("/#all"); return; } /* the disco ball on the front page is the feelings map now */
+  document.querySelector(`nav a[data-nav="${navKey}"]`)?.setAttribute("aria-current", "page");
+  document.body.classList.toggle("spotpage", h === "spotlight");
   stopPreview(); clearTimeout(bloomTimer); bloomId = "";
   if (BY[h]) mood(BY[h]); else if (h === "spotlight") spotlight(); else if (h === "why") why(); else home();
   scrollTo({top: 0, behavior: "auto"});
