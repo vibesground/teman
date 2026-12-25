@@ -411,14 +411,14 @@ $("aboutbtn").addEventListener("click", () => $("aboutbox").showModal());
   const batch = SETS.filter(s => s.added === latest && okSet(s)).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || (a.ord || 99) - (b.ord || 99));
   /* One slot per selector: "Dexter Colt" and "Dexter Colt & Fu" count as the same person. */
   const who = s => { const p = personOf(s); return p ? "p:" + p.n : nrm(s.n.replace(/\s*\(.*?\)/g, "").split(/\s+(?:&|\+|b2b|x|with)\s+/i)[0]); };
-  /* LEAD_TOP: this selector always lands somewhere in a visitor's first 5 visits; everyone else added in the last NEWDAYS days follows, shuffled.
+  /* LEAD_TOP: this selector always lands somewhere in a visitor's first LEAD_WITHIN visits; everyone else added in the last NEWDAYS days follows, shuffled.
      Each visit shows the next one in that visitor's order (kept in their browser). No auto-change. */
-  const LEAD_TOP = /^alex maha/i, LEAD_WITHIN = 5;
+  const LEAD_TOP = /^alex maha/i, LEAD_WITHIN = 10;
   const leadSet = SETS.filter(s => LEAD_TOP.test(s.n) && okSet(s)).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || byAdded(a, b))[0];
   /* Everyone added in the last NEWDAYS days, one slot each (their pinned set, else their newest). */
   const fresh = SETS.filter(s => isNew(s) && okSet(s)).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
   const pool = fresh.filter((s, i) => fresh.findIndex(x => who(x) === who(s)) === i).filter(s => !leadSet || who(s) !== who(leadSet));
-  const sig = latest + "|" + (leadSet ? leadSet.url : "") + "|" + pool.map(s => s.url).join(",");
+  const sig = latest + "|" + LEAD_WITHIN + "|" + (leadSet ? leadSet.url : "") + "|" + pool.map(s => s.url).join(",");
   let order = null, n = 0;
   try { const st = JSON.parse(localStorage.getItem("teman.visits") || "null"); if (st && st.sig === sig) { order = st.order.map(u => SETS.find(s => s.url === u)).filter(Boolean); n = st.n; } } catch {}
   if (!order || !order.length) {
