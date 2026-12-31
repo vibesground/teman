@@ -58,7 +58,7 @@ main{flex:1;display:flex}
 .links>*{padding:10px 0;background:none;border:0;font:inherit;text-decoration:underline;text-underline-offset:4px}
 #aboutbtn{display:none}
 .none #play,.none #out,.none #aboutbtn{display:none}
-#stage{flex:1 1 0;min-width:0;position:sticky;top:0;height:max(520px,calc(100vh - 84px));overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage{flex:1 1 0;min-width:0;position:sticky;top:0;height:max(520px,calc(100vh - 84px));overflow:hidden;overflow:clip;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage:active{cursor:grabbing}
 #ball{position:absolute;inset:0;width:100%;height:100%}
 .tile{position:absolute;left:0;top:0;background:none;border:0;padding:4px;font-family:var(--display);font-weight:800;font-size:var(--fs);line-height:1;letter-spacing:-.025em;cursor:inherit}
@@ -94,8 +94,8 @@ dialog h2{font-family:var(--display);font-weight:800;font-size:32px;line-height:
 #over iframe{display:block;width:100%;height:100%;border:0}
 .paged{overflow:hidden}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:none;align-items:center;gap:14px;height:calc(76px + env(safe-area-inset-bottom));padding:0 64px env(safe-area-inset-bottom);background:var(--card);border-top:3px solid var(--ink)}
-.paged .open~#bar{display:flex}
-.paged .open~#over{bottom:calc(76px + env(safe-area-inset-bottom))}
+.paged .open~#bar,.away~#bar{display:flex}
+.paged .open~#over,.paged .away~#over{bottom:calc(76px + env(safe-area-inset-bottom))}
 #barplay{flex:none;width:52px;height:52px;border-radius:50%;background:var(--lime);border:3px solid var(--ink);display:grid;place-items:center;padding:0}
 #barset{min-width:0;flex:1;text-align:left;background:none;border:0;padding:8px 0;line-height:1.25}
 #barset b,#barset span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -103,10 +103,15 @@ dialog h2{font-family:var(--display);font-weight:800;font-size:32px;line-height:
 #barset span{font-size:14px}
 #barfeel{flex:none;border:2px solid var(--ink);border-radius:6px;padding:3px 9px;font-size:15px;font-weight:700}
 /* A video stays in sight while it plays: it shrinks into the corner, above the bar. */
-.paged #slot .yt{position:fixed;z-index:12;right:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:260px}
+/* "away": the music is one set, the page is showing another. The player steps aside without reloading. */
+.away .say{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.away #slot{position:absolute}
+.away #note{display:none}
+.away #slot .sc{position:fixed;left:0;bottom:0;width:320px;height:70px;opacity:0;pointer-events:none;z-index:-1}
+.paged #slot .yt,.away #slot .yt{position:fixed;z-index:12;right:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:260px}
 @media (min-width:761px) and (max-width:1100px){.say{padding-left:32px}header{padding-left:32px;padding-right:32px}#moves{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}#moves b{font-size:15px}}
 @media (max-width:760px){
-#bar{padding-left:20px;padding-right:20px}#barfeel{display:none}.paged #slot .yt{right:12px;bottom:calc(88px + env(safe-area-inset-bottom));width:200px}
+#bar{padding-left:20px;padding-right:20px}#barfeel{display:none}.paged #slot .yt,.away #slot .yt{right:12px;bottom:calc(88px + env(safe-area-inset-bottom));width:200px}.away #slot .yt{width:150px}.paged .away #slot .yt{width:200px}.away .say{padding-bottom:4px}.away{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 header{padding:calc(env(safe-area-inset-top) + 14px) 20px 0;height:calc(env(safe-area-inset-top) + 66px)}
 main{flex-direction:column}
 .say{flex:none;padding:8px 20px 4px;gap:13px}
@@ -165,7 +170,7 @@ main{flex-direction:column}
 <div id="over" hidden><iframe id="frame" title="Teman"></iframe></div>
 <div id="bar" role="region" aria-label="Now playing">
   <button type="button" id="barplay" aria-label="Pause"><svg width="22" height="22" viewBox="0 0 30 30" aria-hidden="true"><path id="baricon" d="M6 4h6v22H6zM18 4h6v22h-6z" fill="#17151C"/></svg></button>
-  <button type="button" id="barset" title="Back to the ball"><b id="barwho"></b><span id="barwhere"></span></button>
+  <button type="button" id="barset" title="Show the set that is playing"><b id="barwho"></b><span id="barwhere"></span></button>
   <span id="barfeel"></span>
 </div>
 <dialog id="list" aria-labelledby="listname"><div><div class="dhead"><h2 id="listname">All feelings</h2><button type="button" class="btn" data-close>Close</button></div><div id="groups"></div></div></dialog>
@@ -189,8 +194,12 @@ const NEWDAYS = 45;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "") || (a.ord || 99) - (b.ord || 99);
 const playable = s => s.plat === "YouTube" ? !!ytId(s.url) : /soundcloud\.com\/[^/]+\/[^/?#]+/.test(s.url) && !/\/sets\//.test(s.url);
-let M = [], GROUPS = [], SETS = [], PEOPLE = [], BY = {}, cur = null, queue = [], qi = 0, player = null, isPlaying = false, loading = false, run = 0, tick = 0, apiSC = null, apiYT = null;
+let M = [], GROUPS = [], SETS = [], PEOPLE = [], BY = {}, cur = null, queue = [], qi = 0, now = null, player = null, isPlaying = false, loading = false, run = 0, tick = 0, apiSC = null, apiYT = null;
 const $ = id => document.getElementById(id), root = $("root"), stage = $("stage");
+
+/* Two things can differ: what the page shows (cur, queue, qi) and what is playing (now = {m, queue, qi, s}).
+   Browsing only changes the first. The music changes when someone presses play, or when a set ends. */
+const here = () => !!now && cur === now.m && queue[qi] === now.s;
 
 /* One source of truth: the data lives in map.html (the crawl edits it there). */
 async function loadData(){
@@ -242,6 +251,7 @@ function measure(){
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   stage.style.setProperty("--fs", (ball.R * .067).toFixed(1) + "px");
   $("pet").style.transform = `translate(${(ball.cx - 38).toFixed(1)}px,${(ball.cy - ball.R - 70).toFixed(1)}px)`;
+  if (cur && ball.spinning) { drawBall(); spinTo(cur.id); return; }
   const c = cur && cellOf(cur.id); if (c) { cancelAnimationFrame(ball.raf); ball.yaw = c.lon; ball.pitch = c.lat - ball.lift; }
   drawBall();
 }
@@ -286,11 +296,11 @@ function drawBall(){
 }
 function spinTo(id, jump){
   const c = cellOf(id); if (!c) return;
-  cancelAnimationFrame(ball.raf);
+  cancelAnimationFrame(ball.raf); ball.spinning = false;
   const y0 = ball.yaw, p0 = ball.pitch, dy = ((c.lon - y0) % 360 + 540) % 360 - 180, dp = c.lat - ball.lift - p0;
   if (jump || calm.matches) { ball.yaw = y0 + dy; ball.pitch = p0 + dp; drawBall(); return; }
-  const t0 = performance.now();
-  const step = t => { const x = Math.max(0, Math.min(1, (t - t0) / 650)), e = 1 - Math.pow(1 - x, 3); ball.yaw = y0 + dy * e; ball.pitch = p0 + dp * e; drawBall(); if (x < 1) ball.raf = requestAnimationFrame(step); };
+  const t0 = performance.now(); ball.spinning = true;
+  const step = t => { const x = Math.max(0, Math.min(1, (t - t0) / 650)), e = 1 - Math.pow(1 - x, 3); ball.yaw = y0 + dy * e; ball.pitch = p0 + dp * e; drawBall(); ball.spinning = x < 1; if (x < 1) ball.raf = requestAnimationFrame(step); };
   ball.raf = requestAnimationFrame(step);
 }
 stage.addEventListener("pointerdown", e => {
@@ -298,7 +308,7 @@ stage.addEventListener("pointerdown", e => {
   const x0 = e.clientX, y0 = e.clientY, yaw = ball.yaw, pitch = ball.pitch, id = e.pointerId; ball.dragged = false;
   const move = v => { if (v.pointerId !== id) return; const dx = v.clientX - x0, dy = v.clientY - y0;
     if (!ball.dragged && Math.hypot(dx, dy) < 7) return;
-    ball.dragged = true; cancelAnimationFrame(ball.raf);
+    ball.dragged = true; cancelAnimationFrame(ball.raf); ball.spinning = false;
     ball.yaw = yaw - dx / ball.R / D; ball.pitch = Math.max(-82, Math.min(82, pitch + dy / ball.R / D)); drawBall(); };
   const up = v => { if (v.pointerId !== id) return; removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); setTimeout(() => { ball.dragged = false; }, 0); };
   addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
@@ -315,19 +325,26 @@ function buildList(){
   document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
 }
 function stopPlayer(){
-  clearInterval(tick); isPlaying = false; loading = false; root.classList.remove("playing", "open"); $("slot").innerHTML = ""; say(""); face();
+  clearInterval(tick); isPlaying = false; loading = false; root.classList.remove("playing"); $("slot").innerHTML = ""; say("");
   if (player && player.destroy) { try { player.destroy(); } catch {} }
-  player = null; run++;
+  player = null; now = null; run++; sync();
 }
-/* Someone picked a feeling: keep the music going if it was on. */
-function go(id){ if (cur && cur.id === id) { spinTo(id); return; } tune(id, false, null, isPlaying || loading); }
+/* Match the page to the music: the player sits in the page when it is the set on show, and in the bar when it isn't. */
+function sync(){
+  const h = here(); root.classList.toggle("open", h); root.classList.toggle("away", !!now && !h);
+  const m = now ? now.m : cur; if (m) document.documentElement.style.setProperty("--beat", (60 / m.bpm) + "s");
+  face();
+}
+/* Someone picked a feeling: show it. Whatever is playing carries on. */
+function go(id){ if (cur && cur.id === id) { spinTo(id); return; } tune(id, false, null); }
+function showNow(){ if (!now || here()) return; const n = now; cur = null; tune(n.m.id, false, null); }
 function tune(id, jump, lead, autoplay){
   const m = BY[id]; if (!m) return;
-  stopPlayer(); cur = m;
+  if (now && now.failed) stopPlayer();
+  cur = m;
   const q = isQuiet(id); root.classList.toggle("quiet", q);
   history.replaceState(null, "", "/#" + id);
   document.documentElement.style.setProperty("--a", m.col);
-  document.documentElement.style.setProperty("--beat", (60 / m.bpm) + "s");
   /* Newest additions first (newest at the top), then this feeling's own sets, then visitors; the rest shuffle. */
   /* Order: just-added sets first (newest at the top), then pinned, then older additions, then the rest shuffled. */
   const here = SETS.filter(s => (s.p === id || s.also.includes(id)) && playable(s)), fresh = here.filter(isNew).sort(byAdded), rest = here.filter(s => !isNew(s));
@@ -335,6 +352,7 @@ function tune(id, jump, lead, autoplay){
   queue = fresh.concat(rest.filter(pin).sort(byAdded), rest.filter(s => !pin(s) && s.added).sort(byAdded), shuffle(old.filter(s => s.p === id)), shuffle(old.filter(s => s.p !== id)));
   if (lead && queue.includes(lead)) queue = [lead].concat(queue.filter(s => s !== lead));
   qi = 0;
+  if (now && now.m === m && !lead) { queue = now.queue; qi = now.qi; } /* back to the feeling that is playing: show that set */
   render(); spinTo(id, jump);
   if (autoplay) start();
 }
@@ -355,40 +373,50 @@ function render(){
   $("moves").innerHTML = (queue.length > 1 ? `<button type="button" data-stay><span>Stay in</span><b>${esc(m.n)}</b></button>` : "")
     + moves.map(([v, x]) => `<button type="button" data-id="${esc(x.id)}" style="background:${tint(x)}"><span>${v}</span><b>${esc(x.n)}</b></button>`).join("");
   root.classList.toggle("none", !s);
-  if (!s) { $("who").textContent = "Nothing to play here yet"; $("where").textContent = "Try a neighbouring feeling."; $("sound").textContent = $("about").innerHTML = $("abouttext").innerHTML = ""; $("new").hidden = true; return; }
+  if (!s) { $("who").textContent = "Nothing to play here yet"; $("where").textContent = "Try a neighbouring feeling."; $("sound").textContent = $("about").innerHTML = $("abouttext").innerHTML = ""; $("new").hidden = true; sync(); return; }
   const place = s.where + (s.where.includes(s.city) ? "" : ", " + s.city);
   $("who").textContent = s.n; $("where").textContent = place; $("sound").textContent = s.sound; $("new").hidden = !isNew(s);
   const own = (s.cult && s.cult !== s.sound ? `<p>${esc(s.cult)}</p>` : "") + personNote(s);
   $("about").innerHTML = own; $("aboutname").textContent = s.n;
   $("abouttext").innerHTML = `<p><b>${esc(place)}</b></p><p>${esc(s.sound)}</p>${own}<p><a href="${$("more").href}">${esc($("more").textContent)}</a></p>`;
   $("out").href = s.url; $("out").textContent = `Open on ${s.plat}`;
-  face();
+  sync();
 }
 function face(){
-  const s = queue[qi], on = isPlaying || loading, d = on ? "M6 4h6v22H6zM18 4h6v22h-6z" : "M8 3l19 12L8 27z", label = (on ? "Pause " : "Play ") + (s ? s.n : "");
-  $("icon").setAttribute("d", d); $("baricon").setAttribute("d", d); $("play").setAttribute("aria-label", label); $("barplay").setAttribute("aria-label", label);
-  if (s && cur) { $("barwho").textContent = s.n; $("barwhere").textContent = s.where; $("barfeel").textContent = cur.n; $("barfeel").style.background = tint(cur); }
+  const s = queue[qi], on = isPlaying || loading, icon = x => x ? "M6 4h6v22H6zM18 4h6v22h-6z" : "M8 3l19 12L8 27z", label = (x, y) => (x ? "Pause " : "Play ") + (y ? y.n : "");
+  $("icon").setAttribute("d", icon(on && here())); $("play").setAttribute("aria-label", label(on && here(), s));
+  if (!now) return;
+  $("baricon").setAttribute("d", icon(on)); $("barplay").setAttribute("aria-label", label(on, now.s));
+  $("barwho").textContent = now.s.n; $("barwhere").textContent = now.s.where; $("barfeel").textContent = now.m.n; $("barfeel").style.background = tint(now.m);
 }
 function say(t){ $("note").textContent = t; }
 function setPlaying(v){ isPlaying = v; loading = false; root.classList.toggle("playing", v); face(); }
-function next(auto){
-  const wasOn = auto || isPlaying || loading; stopPlayer();
-  if (!queue.length) return;
-  qi = (qi + 1) % queue.length; render();
-  if (wasOn) start();
+/* Stay in this feeling: show its next set. */
+function nextSet(){ if (!queue.length) return; qi = (qi + 1) % queue.length; render(); }
+/* A set ended: the next one in the feeling that was playing. The page follows only if it was showing that set. */
+function advance(){
+  if (!now) return;
+  const h = here(), n = {...now, qi: (now.qi + 1) % now.queue.length, failed: false}; n.s = n.queue[n.qi];
+  stopPlayer(); now = n; if (h) { queue = n.queue; qi = n.qi; render(); }
+  playNow();
 }
-function togglePlay(){
-  if (loading && !player) { stopPlayer(); return; }
-  if (!player) { start(); return; }
+function pressPlay(){ here() ? togglePlayer() : start(); }
+function togglePlayer(){
+  if (!now) return;
+  if (!player) { loading ? stopPlayer() : playNow(); return; }
   if (player.kind === "yt") isPlaying ? player.p.pauseVideo() : player.p.playVideo();
   else player.w.toggle();
 }
 function loadSC(){ return apiSC || (apiSC = new Promise((ok, no) => { const x = document.createElement("script"); x.src = "https://w.soundcloud.com/player/api.js"; x.onload = () => ok(window.SC); x.onerror = no; document.head.appendChild(x); })); }
 function loadYT(){ return apiYT || (apiYT = new Promise((ok, no) => { if (window.YT && YT.Player) return ok(window.YT); window.onYouTubeIframeAPIReady = () => ok(window.YT); const x = document.createElement("script"); x.src = "https://www.youtube.com/iframe_api"; x.onerror = no; document.head.appendChild(x); })); }
 function start(){
-  const s = queue[qi], slot = $("slot"), note = $("note"); if (!s) return;
+  const s = queue[qi]; if (!s) return;
+  stopPlayer(); now = {m: cur, queue, qi, s, failed: false}; playNow();
+}
+function playNow(){
+  const s = now.s, slot = $("slot"), note = $("note");
   const mine = ++run, live = () => mine === run; /* false once someone has moved on to another set */
-  loading = true; root.classList.add("open"); face(); say("Loading the player…");
+  loading = true; now.failed = false; sync(); say("Loading the player…");
   if (s.plat === "YouTube") {
     slot.innerHTML = `<div class="yt" id="ytp"></div>`;
     loadYT().then(YT => {
@@ -396,11 +424,11 @@ function start(){
       new YT.Player("ytp", {host: "https://www.youtube-nocookie.com", videoId: ytId(s.url), playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, start: ytStart(s.url)},
         events: {onReady: e => { if (!live()) { try { e.target.destroy(); } catch {} return; } player = {kind: "yt", p: e.target, destroy: () => e.target.destroy()}; e.target.playVideo(); },
           onStateChange: e => { if (!live()) return; if (e.data === 1) { setPlaying(true); note.textContent = ""; }
-            else if (e.data === 2) { setPlaying(false); } else if (e.data === 0) { next(true); } },
-          onError: () => { if (!live()) return; setPlaying(false); if (queue.length > 1) { note.textContent = "This one won't play here. Moving to the next set…"; setTimeout(() => { if (live()) next(true); }, 1500); } else note.textContent = "This one won't play here. Open it on YouTube instead."; }}});
-    }).catch(() => { if (!live()) return; apiYT = null; loading = false; face(); note.textContent = "The YouTube player didn't load. Open the set on YouTube instead."; });
+            else if (e.data === 2) { setPlaying(false); } else if (e.data === 0) { advance(); } },
+          onError: () => { if (!live()) return; setPlaying(false); now.failed = true; if (now.queue.length > 1) { note.textContent = "This one won't play here. Moving to the next set…"; setTimeout(() => { if (live()) advance(); }, 1500); } else note.textContent = "This one won't play here. Open it on YouTube instead."; }}});
+    }).catch(() => { if (!live()) return; apiYT = null; now.failed = true; loading = false; face(); note.textContent = "The YouTube player didn't load. Open the set on YouTube instead."; });
   } else {
-    const u = s.url.replace("//m.soundcloud.com", "//soundcloud.com").split(/[?#]/)[0], from = startSec(s.url) * 1000, col = getComputedStyle(document.documentElement).getPropertyValue("--a").trim().replace("#", "");
+    const u = s.url.replace("//m.soundcloud.com", "//soundcloud.com").split(/[?#]/)[0], from = startSec(s.url) * 1000, col = now.m.col.replace("#", "");
     slot.innerHTML = `<iframe class="sc" title="${esc(s.n)} on SoundCloud" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(u)}&color=%23${col}&auto_play=true&visual=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false"></iframe>`;
     loadSC().then(SC => {
       if (!live()) return;
@@ -409,9 +437,9 @@ function start(){
       let jumped = !from;
       w.bind(SC.Widget.Events.PLAY, () => { if (!live()) return; setPlaying(true); note.textContent = ""; if (!jumped) { jumped = true; w.seekTo(from); } });
       w.bind(SC.Widget.Events.PAUSE, () => { if (live()) setPlaying(false); });
-      w.bind(SC.Widget.Events.FINISH, () => { if (live()) next(true); });
+      w.bind(SC.Widget.Events.FINISH, () => { if (live()) advance(); });
       setTimeout(() => { if (live() && loading) { loading = false; face(); note.textContent = "Press play on the player if it hasn't started."; } }, 3500);
-    }).catch(() => { if (!live()) return; apiSC = null; loading = false; face(); note.textContent = "The SoundCloud player didn't load. Open the set on SoundCloud instead."; });
+    }).catch(() => { if (!live()) return; apiSC = null; now.failed = true; loading = false; face(); note.textContent = "The SoundCloud player didn't load. Open the set on SoundCloud instead."; });
   }
 }
 /* ---------- the other pages ----------
@@ -434,18 +462,18 @@ function hidePage(){
 function openPage(h){ if (h === page) return; history.pushState({page: h}, "", "/map.html#" + h); showPage(h); }
 /* Back to the ball. h is what the link asked for: a feeling, "all", or play=<a set>. */
 function goHome(h){
-  const was = !!page, on = isPlaying || loading || held;
-  if (was) { history.pushState(null, "", "/#" + cur.id); hidePage(); scrollTo(0, 0); }
+  if (page) { history.pushState(null, "", "/#" + cur.id); hidePage(); scrollTo(0, 0); }
   const asked = h.startsWith("play=") && SETS.find(s => s.url === h.slice(5) && playable(s) && BY[s.p]);
-  if (asked) { held = false; tune(asked.p, false, asked, true); }
+  if (asked && now && now.s === asked) { showNow(); if (!isPlaying && !loading) togglePlayer(); held = false; }
+  else if (asked) { held = false; tune(asked.p, false, asked, true); }
   else if (h === "all") $("list").showModal();
-  else if (BY[h] && !on) go(h); /* never cut off a set that is playing */
+  else if (BY[h]) go(h);
 }
 /* A 30-second preview borrows the sound, then hands it back. */
 function hold(on){
   clearTimeout(holdTimer);
-  if (on) { if (isPlaying) { held = true; togglePlay(); } }
-  else holdTimer = setTimeout(() => { if (held && player && !isPlaying) togglePlay(); held = false; }, 200);
+  if (on) { if (isPlaying) { held = true; togglePlayer(); } }
+  else holdTimer = setTimeout(() => { if (held && player && !isPlaying) togglePlayer(); held = false; }, 200);
 }
 window.teman = {open: openPage, home: goHome, hold};
 document.addEventListener("click", e => {
@@ -456,16 +484,16 @@ document.addEventListener("click", e => {
   else if (href === "/#listen" || (href === "/" && player)) { e.preventDefault(); scrollTo({top: 0, behavior: calm.matches ? "auto" : "smooth"}); }
 });
 addEventListener("popstate", e => { const h = e.state && e.state.page; h ? showPage(h) : hidePage(); });
-$("barplay").addEventListener("click", () => { held = false; try { frame.contentWindow.stopPreview(); } catch {} togglePlay(); });
-$("barset").addEventListener("click", () => goHome(""));
+$("barplay").addEventListener("click", () => { held = false; try { frame.contentWindow.stopPreview(); } catch {} togglePlayer(); });
+$("barset").addEventListener("click", () => { goHome(""); showNow(); });
 document.addEventListener("keydown", e => {
   if (!cur || page || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector("dialog[open]")) return;
   const i = M.indexOf(cur);
   if (e.key === "ArrowRight") { go(M[(i + 1) % M.length].id); e.preventDefault(); }
   if (e.key === "ArrowLeft") { go(M[(i + M.length - 1) % M.length].id); e.preventDefault(); }
 });
-$("play").addEventListener("click", togglePlay);
-$("moves").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.dataset.id ? go(b.dataset.id) : next(false); });
+$("play").addEventListener("click", pressPlay);
+$("moves").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.dataset.id ? go(b.dataset.id) : nextSet(); });
 $("aboutbtn").addEventListener("click", () => $("aboutbox").showModal());
 (async () => {
   try { await loadData(); } catch { root.classList.remove("wait"); $("moment").textContent = "The feelings didn't load."; $("sound").textContent = "Check your connection, then reload the page."; root.classList.add("none"); return; }
