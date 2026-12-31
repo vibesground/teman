@@ -89,8 +89,24 @@ dialog h2{font-family:var(--display);font-weight:800;font-size:32px;line-height:
 #aboutbox>div{padding:24px 20px calc(env(safe-area-inset-bottom) + 24px)}
 #abouttext{margin:12px 0 20px;font-size:17px;line-height:1.5}
 #aboutbox .btn{width:100%;min-height:48px;background:var(--lime);font-size:16px}
+/* Spotlight, why and the feeling pages open over the ball, so the player underneath never stops. */
+#over{position:fixed;inset:0;z-index:10;background:var(--bg)}
+#over iframe{display:block;width:100%;height:100%;border:0}
+.paged{overflow:hidden}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:none;align-items:center;gap:14px;height:calc(76px + env(safe-area-inset-bottom));padding:0 64px env(safe-area-inset-bottom);background:var(--card);border-top:3px solid var(--ink)}
+.paged .open~#bar{display:flex}
+.paged .open~#over{bottom:calc(76px + env(safe-area-inset-bottom))}
+#barplay{flex:none;width:52px;height:52px;border-radius:50%;background:var(--lime);border:3px solid var(--ink);display:grid;place-items:center;padding:0}
+#barset{min-width:0;flex:1;text-align:left;background:none;border:0;padding:8px 0;line-height:1.25}
+#barset b,#barset span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#barset b{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.02em}
+#barset span{font-size:14px}
+#barfeel{flex:none;border:2px solid var(--ink);border-radius:6px;padding:3px 9px;font-size:15px;font-weight:700}
+/* A video stays in sight while it plays: it shrinks into the corner, above the bar. */
+.paged #slot .yt{position:fixed;z-index:12;right:18px;bottom:calc(94px + env(safe-area-inset-bottom));width:260px}
 @media (min-width:761px) and (max-width:1100px){.say{padding-left:32px}header{padding-left:32px;padding-right:32px}#moves{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}#moves b{font-size:15px}}
 @media (max-width:760px){
+#bar{padding-left:20px;padding-right:20px}#barfeel{display:none}.paged #slot .yt{right:12px;bottom:calc(88px + env(safe-area-inset-bottom));width:200px}
 header{padding:calc(env(safe-area-inset-top) + 14px) 20px 0;height:calc(env(safe-area-inset-top) + 66px)}
 main{flex-direction:column}
 .say{flex:none;padding:8px 20px 4px;gap:13px}
@@ -145,6 +161,12 @@ main{flex-direction:column}
       <button type="button" class="btn" id="allbtn">All feelings</button>
     </section>
   </main>
+</div>
+<div id="over" hidden><iframe id="frame" title="Teman"></iframe></div>
+<div id="bar" role="region" aria-label="Now playing">
+  <button type="button" id="barplay" aria-label="Pause"><svg width="22" height="22" viewBox="0 0 30 30" aria-hidden="true"><path id="baricon" d="M6 4h6v22H6zM18 4h6v22h-6z" fill="#17151C"/></svg></button>
+  <button type="button" id="barset" title="Back to the ball"><b id="barwho"></b><span id="barwhere"></span></button>
+  <span id="barfeel"></span>
 </div>
 <dialog id="list" aria-labelledby="listname"><div><div class="dhead"><h2 id="listname">All feelings</h2><button type="button" class="btn" data-close>Close</button></div><div id="groups"></div></div></dialog>
 <dialog id="aboutbox" aria-labelledby="aboutname"><div><h2 id="aboutname"></h2><div id="abouttext"></div><button type="button" class="btn" data-close>Back to the music</button></div></dialog>
@@ -303,7 +325,7 @@ function tune(id, jump, lead, autoplay){
   const m = BY[id]; if (!m) return;
   stopPlayer(); cur = m;
   const q = isQuiet(id); root.classList.toggle("quiet", q);
-  history.replaceState(null, "", "#" + id);
+  history.replaceState(null, "", "/#" + id);
   document.documentElement.style.setProperty("--a", m.col);
   document.documentElement.style.setProperty("--beat", (60 / m.bpm) + "s");
   /* Newest additions first (newest at the top), then this feeling's own sets, then visitors; the rest shuffle. */
@@ -342,7 +364,11 @@ function render(){
   $("out").href = s.url; $("out").textContent = `Open on ${s.plat}`;
   face();
 }
-function face(){ const s = queue[qi], on = isPlaying || loading; $("icon").setAttribute("d", on ? "M6 4h6v22H6zM18 4h6v22h-6z" : "M8 3l19 12L8 27z"); $("play").setAttribute("aria-label", (on ? "Pause " : "Play ") + (s ? s.n : "")); }
+function face(){
+  const s = queue[qi], on = isPlaying || loading, d = on ? "M6 4h6v22H6zM18 4h6v22h-6z" : "M8 3l19 12L8 27z", label = (on ? "Pause " : "Play ") + (s ? s.n : "");
+  $("icon").setAttribute("d", d); $("baricon").setAttribute("d", d); $("play").setAttribute("aria-label", label); $("barplay").setAttribute("aria-label", label);
+  if (s && cur) { $("barwho").textContent = s.n; $("barwhere").textContent = s.where; $("barfeel").textContent = cur.n; $("barfeel").style.background = tint(cur); }
+}
 function say(t){ $("note").textContent = t; }
 function setPlaying(v){ isPlaying = v; loading = false; root.classList.toggle("playing", v); face(); }
 function next(auto){
@@ -388,8 +414,52 @@ function start(){
     }).catch(() => { if (!live()) return; apiSC = null; loading = false; face(); note.textContent = "The SoundCloud player didn't load. Open the set on SoundCloud instead."; });
   }
 }
+/* ---------- the other pages ----------
+   They open in a frame over the ball instead of replacing it, so the music carries on. The address bar and Back still work. */
+const over = $("over"), frame = $("frame");
+let page = "", held = false, holdTimer = 0;
+const behind = () => [document.querySelector(".page>header"), stage, ...[...document.querySelector(".say").children].filter(x => x.id !== "slot")];
+function showPage(h){
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  const first = !page; page = h;
+  if (frame.dataset.on) frame.contentWindow.location.replace("/map.html#" + h); else { frame.dataset.on = "1"; frame.src = "/map.html#" + h; }
+  over.hidden = false; document.documentElement.classList.add("paged"); behind().forEach(x => { x.inert = true; });
+  if (first) frame.focus();
+}
+function hidePage(){
+  if (!page) return;
+  page = ""; try { frame.contentWindow.stopPreview(); } catch {}
+  over.hidden = true; document.documentElement.classList.remove("paged"); behind().forEach(x => { x.inert = false; });
+}
+function openPage(h){ if (h === page) return; history.pushState({page: h}, "", "/map.html#" + h); showPage(h); }
+/* Back to the ball. h is what the link asked for: a feeling, "all", or play=<a set>. */
+function goHome(h){
+  const was = !!page, on = isPlaying || loading || held;
+  if (was) { history.pushState(null, "", "/#" + cur.id); hidePage(); scrollTo(0, 0); }
+  const asked = h.startsWith("play=") && SETS.find(s => s.url === h.slice(5) && playable(s) && BY[s.p]);
+  if (asked) { held = false; tune(asked.p, false, asked, true); }
+  else if (h === "all") $("list").showModal();
+  else if (BY[h] && !on) go(h); /* never cut off a set that is playing */
+}
+/* A 30-second preview borrows the sound, then hands it back. */
+function hold(on){
+  clearTimeout(holdTimer);
+  if (on) { if (isPlaying) { held = true; togglePlay(); } }
+  else holdTimer = setTimeout(() => { if (held && player && !isPlaying) togglePlay(); held = false; }, 200);
+}
+window.teman = {open: openPage, home: goHome, hold};
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]"); if (!a || a.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (a.origin !== location.origin) return;
+  const href = a.pathname + a.hash;
+  if (href.startsWith("/map.html#")) { e.preventDefault(); openPage(href.slice(10)); }
+  else if (href === "/#listen" || (href === "/" && player)) { e.preventDefault(); scrollTo({top: 0, behavior: calm.matches ? "auto" : "smooth"}); }
+});
+addEventListener("popstate", e => { const h = e.state && e.state.page; h ? showPage(h) : hidePage(); });
+$("barplay").addEventListener("click", () => { held = false; try { frame.contentWindow.stopPreview(); } catch {} togglePlay(); });
+$("barset").addEventListener("click", () => goHome(""));
 document.addEventListener("keydown", e => {
-  if (!cur || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector("dialog[open]")) return;
+  if (!cur || page || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || document.querySelector("dialog[open]")) return;
   const i = M.indexOf(cur);
   if (e.key === "ArrowRight") { go(M[(i + 1) % M.length].id); e.preventDefault(); }
   if (e.key === "ArrowLeft") { go(M[(i + M.length - 1) % M.length].id); e.preventDefault(); }
@@ -402,7 +472,9 @@ $("aboutbtn").addEventListener("click", () => $("aboutbox").showModal());
   buildBall(); buildList();
   const okSet = s => playable(s) && BY[s.p];
   let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch {}
-  if (["suggest","why","spotlight","people"].includes(h)) { location.replace("/map.html#" + (h === "why" ? h : "spotlight")); return; }
+  /* A link straight to another page (map.html sends them here) opens it over the ball. */
+  const direct = ["suggest", "spotlight", "people"].includes(h) ? "spotlight" : h === "why" ? h : h.startsWith("sets=") && BY[h.slice(5)] ? h.slice(5) : "";
+  if (BY[direct]) h = direct;
   /* #play=<link to a set>: the spotlight page sends people straight to one set. */
   const asked = h.startsWith("play=") ? SETS.find(s => s.url === h.slice(5) && okSet(s)) : null;
   const opener = SETS.find(s => s.url === OPEN_WITH.url && BY[OPEN_WITH.feeling]);
@@ -438,6 +510,7 @@ $("aboutbtn").addEventListener("click", () => $("aboutbox").showModal());
   if (!BY[h]) history.replaceState(null, "", location.pathname + location.search);
   new ResizeObserver(() => { if (stage.clientWidth !== ball.w || stage.clientHeight !== ball.h) measure(); }).observe(stage);
   root.classList.remove("wait");
+  if (direct) { history.replaceState({page: direct}, "", "/map.html#" + direct); showPage(direct); }
   if (h === "all" || h === "feelings") $("list").showModal();
 })();
 </script>

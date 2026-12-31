@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* These pages open inside the front page, so the music keeps playing. Opened on their own, they go there first. */
+if (self === top) { const h = location.hash.slice(1); location.replace("/#" + (/^(spotlight|why|people|suggest)$/.test(h) ? h : h ? "sets=" + h : "all")); }</script>
 <title>Teman</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -791,6 +793,8 @@ function doors(m){
 }
 /* ---------- 30-second previews (only where official players are allowed) ---------- */
 let pvTimer = 0, pvOpen = null;
+/* The front page around this one: it owns the music and the address bar. */
+const SHELL = (() => { try { return parent !== self && parent.teman || null; } catch { return null; } })();
 function ytId(u){ const m = u.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([\w-]{11})/); return m ? m[1] : null; }
 function previewable(s){ return s.plat === "YouTube" ? !!ytId(s.url) : /soundcloud\.com\/[^/]+\/[^/?#]+/.test(s.url) && !/\/sets\//.test(s.url); }
 /* Start time from a link: ?t=3300s, &t=3300, #t=1:09, #t=1m9s all work. */
@@ -801,7 +805,7 @@ const startSec = u => { const m = (u || "").match(/[?&#]t=([\dhms:]+)/); if (!m)
 function startAt(s){ const t = startSec(s.url); if (t) return t; return /15-?min/i.test(s.where) ? 240 : s.plat === "YouTube" ? 300 : 600; }
 function stopPreview(){
   clearInterval(pvTimer);
-  if (pvOpen) { pvOpen.slot.innerHTML = ""; pvOpen.btn.innerHTML = '<span aria-hidden="true">▶</span> 30s preview'; pvOpen.btn.setAttribute("aria-pressed", "false"); pvOpen = null; }
+  if (pvOpen) { pvOpen.slot.innerHTML = ""; pvOpen.btn.innerHTML = '<span aria-hidden="true">▶</span> 30s preview'; pvOpen.btn.setAttribute("aria-pressed", "false"); pvOpen = null; SHELL?.hold(false); }
 }
 let scApi = null;
 function loadSC(){ return scApi || (scApi = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://w.soundcloud.com/player/api.js"; sc.onload = () => ok(window.SC); sc.onerror = no; document.head.appendChild(sc); })); }
@@ -819,7 +823,7 @@ function openPreview(btn, s){
   stopPreview();
   const slot = btn.closest(".set").querySelector(".pvslot"), st = startAt(s);
   btn.innerHTML = '<span aria-hidden="true">■</span> stop preview'; btn.setAttribute("aria-pressed", "true");
-  pvOpen = {btn, slot};
+  pvOpen = {btn, slot}; SHELL?.hold(true);
   const done = () => { if (pvOpen && pvOpen.slot === slot) { stopPreview();
     slot.innerHTML = `<p class="pvnote">That was 30 seconds. <a href="${esc(s.url)}" target="_blank" rel="noopener" data-k="listen" data-n="${esc(s.n)}" data-f="${esc(s.p)}">The whole set is on ${esc(s.plat)} ↗</a></p>`; } };
   if (s.plat === "YouTube") {
@@ -1033,7 +1037,7 @@ function route(){
   document.querySelectorAll("nav a").forEach(a => a.removeAttribute("aria-current"));
   if (h === "suggest") { location.replace("#spotlight"); return; }
   const navKey = h === "spotlight" || h === "why" ? h : "feelings";
-  if (navKey === "feelings" && !BY[h]) { location.replace("/#all"); return; } /* the disco ball on the front page is the feelings map now */
+  if (navKey === "feelings" && !BY[h]) { SHELL ? SHELL.home("all") : location.replace("/#all"); return; } /* the disco ball on the front page is the feelings map now */
   document.querySelector(`nav a[data-nav="${navKey}"]`)?.setAttribute("aria-current", "page");
   document.body.classList.toggle("spotpage", h === "spotlight");
   stopPreview(); clearTimeout(bloomTimer); bloomId = "";
@@ -1041,6 +1045,12 @@ function route(){
   scrollTo({top: 0, behavior: "auto"});
 }
 document.addEventListener("click", e => { const a = e.target.closest("a[data-mood]"); if (a) preMood = a.dataset.mood; else if (e.target.closest('a[href="#suggest"]')) preMood = ""; });
+if (SHELL) document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]"); if (!a || a.target || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const href = a.getAttribute("href"), h = decodeURIComponent(href.split("#")[1] || "");
+  if (href.startsWith("#")) { e.preventDefault(); SHELL.open(h); }
+  else if (href.startsWith("/")) { e.preventDefault(); SHELL.home(h); }
+});
 addEventListener("hashchange", route);
 route();
 </script>
