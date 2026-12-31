@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* These pages open inside the front page, so the music keeps playing. Opened on their own, they go there first. */
-if (self === top) { const h = location.hash.slice(1); location.replace("/#" + (/^(spotlight|why|people|suggest)$/.test(h) ? h : h ? "sets=" + h : "all")); }</script>
+if (self === top) { const h = location.hash.slice(1); location.replace("/#" + (/^(spotlight|why|people|suggest)$/.test(h) ? h : h ? "sets=" + h : "all")); }
+/* Inside the front page: let only the front page count the visit, or web analytics counts every page twice. */
+else document.head.insertAdjacentHTML('beforeend', `<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'">`);</script>
 <title>Teman</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
