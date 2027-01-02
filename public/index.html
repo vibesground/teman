@@ -191,6 +191,9 @@ const ytId = u => { const m = (u || "").match(/(?:v=|youtu\.be\/|\/live\/|\/embe
 const OPEN_WITH = {url: "https://soundcloud.com/dextercolt/noods-radio-darker-than-wax-6", feeling: "focused"};
 /* FEATURED: pin the front page to one set (paste its link). null = rotate through the newly added artists, one per visit. */
 const FEATURED = null; /* e.g. "https://www.youtube.com/watch?v=sr26ra3qNAg" = Alex Maha */
+/* START_FEELING: the front page always opens on this feeling, showing its next selector on each visit.
+   null = go back to rotating through everyone newly added. */
+const START_FEELING = "hypnotic";
 const NEWDAYS = 45;
 const isNew = s => !!s.added && (Date.now() - Date.parse(s.added)) / 864e5 <= NEWDAYS;
 const byAdded = (a, b) => (b.added || "").localeCompare(a.added || "") || (a.ord || 99) - (b.ord || 99);
@@ -520,12 +523,13 @@ $("aboutbtn").addEventListener("click", () => $("aboutbox").showModal());
   /* Everyone added in the last NEWDAYS days, one slot each (their pinned set, else their newest). */
   const fresh = SETS.filter(s => isNew(s) && okSet(s)).sort((a, b) => byAdded(a, b) || (b.top ? 1 : 0) - (a.top ? 1 : 0));
   const pool = fresh.filter((s, i) => fresh.findIndex(x => who(x) === who(s)) === i).filter(s => !leadSet || who(s) !== who(leadSet));
-  const sig = latest + "|" + LEAD_WITHIN + "|" + (leadSet ? leadSet.url : "") + "|" + pool.map(s => s.url).join(",");
+  const start = START_FEELING && BY[START_FEELING] ? SETS.filter(s => s.p === START_FEELING && okSet(s)).sort(byAdded).filter((s, i, a) => a.findIndex(x => who(x) === who(s)) === i) : [];
+  const sig = start.length ? "start|" + start.map(s => s.url).join(",") : latest + "|" + LEAD_WITHIN + "|" + (leadSet ? leadSet.url : "") + "|" + pool.map(s => s.url).join(",");
   let order = null, n = 0;
   try { const st = JSON.parse(localStorage.getItem("teman.visits") || "null"); if (st && st.sig === sig) { order = st.order.map(u => SETS.find(s => s.url === u)).filter(Boolean); n = st.n; } } catch {}
   if (!order || !order.length) {
-    order = shuffle(pool);
-    if (leadSet) order.splice(Math.floor(Math.random() * Math.min(LEAD_WITHIN, order.length + 1)), 0, leadSet);
+    order = start.length ? start : shuffle(pool);
+    if (leadSet && !start.length) order.splice(Math.floor(Math.random() * Math.min(LEAD_WITHIN, order.length + 1)), 0, leadSet);
     n = 0;
   }
   try { localStorage.setItem("teman.visits", JSON.stringify({sig, order: order.map(s => s.url), n: n + 1})); } catch {}
