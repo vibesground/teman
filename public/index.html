@@ -58,7 +58,7 @@ main{flex:1;display:flex}
 .links{display:flex;flex-wrap:wrap;gap:0 20px;font-size:15px;font-weight:500}
 .links>*{padding:10px 0;background:none;border:0;font:inherit;text-decoration:underline;text-underline-offset:4px}
 #aboutbtn{display:none}
-.none #play,.none #out,.none #aboutbtn{display:none}
+.links [hidden],.none #play,.none #out,.none #dj,.none #aboutbtn{display:none}
 #stage{flex:1 1 0;min-width:0;position:sticky;top:0;height:max(520px,calc(100vh - 84px));overflow:hidden;overflow:clip;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage:active{cursor:grabbing}
 #ball{position:absolute;inset:0;width:100%;height:100%}
@@ -154,6 +154,7 @@ main{flex-direction:column}
       <div class="links">
         <button type="button" id="aboutbtn">About this set</button>
         <a id="out" target="_blank" rel="noopener">Open</a>
+        <a id="dj" target="_blank" rel="noopener" hidden>More</a>
         <a id="more" href="/map.html">All sets</a>
       </div>
     </section>
@@ -385,6 +386,8 @@ function render(){
   $("about").innerHTML = own; $("aboutname").textContent = s.n;
   $("abouttext").innerHTML = `<p><b>${esc(place)}</b></p><p>${esc(s.sound)}</p>${own}<p><a href="${$("more").href}">${esc($("more").textContent)}</a></p>`;
   $("out").href = s.url; $("out").textContent = `Open on ${s.plat}`;
+  /* "dj" on a set = the selector's own SoundCloud or YouTube page */
+  $("dj").hidden = !s.dj; if (s.dj) { $("dj").href = s.dj; $("dj").textContent = `More from ${s.n}`; }
   sync();
 }
 function face(){
